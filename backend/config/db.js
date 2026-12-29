@@ -1,17 +1,18 @@
-// db.js
-
 import mongoose from "mongoose";
 
-// Get the connection string from the environment variables
-const dbUri = process.env.MONGO_URI;
+let connecting = null;
 
+// Reuses one connection, and tries again on the next call if connecting failed
 export const connectDB = async () => {
-    // Pass the environment variable to mongoose.connect
-    await mongoose.connect(dbUri)
-    .then(() => {
-        console.log("DB Connected");
-    })
-    .catch((error) => {
-        console.error("DB Connection Error:", error);
-    });
-}
+  if (mongoose.connection.readyState === 1) return;
+
+  connecting ??= mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 10000 }).then(
+    () => console.log("DB Connected"),
+    (error) => {
+      connecting = null;
+      console.error("DB Connection Error:", error);
+      throw error;
+    }
+  );
+  await connecting;
+};

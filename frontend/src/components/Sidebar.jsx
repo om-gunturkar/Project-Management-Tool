@@ -4,9 +4,8 @@ import { NavLink } from 'react-router-dom';
 import Avatar from './Avatar'
 import { Lightbulb, Menu, Sparkles, X } from 'lucide-react'
 
-const Sidebar = ({ user, tasks }) => {
+const Sidebar = ({ user, tasks, invitationCount = 0 }) => {
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [showModel, setShowModel] = useState(false)
 
   const totalTasks = tasks?.length || 0
   const completedTasks = tasks?.filter((t) => t.completed).length || 0
@@ -20,11 +19,13 @@ const Sidebar = ({ user, tasks }) => {
   }, [mobileOpen])
 
   const renderMenuItems = (isMobile = false) => (
-    <ul className='space-y-2'>
+    <ul className='space-y-1'>
       {menuItems.map(({ text, path, icon }) => (
         <li key={text}>
           <NavLink
             to={path}
+            end={path === '/'}
+            title={text}
             className={({ isActive }) => [
               LINK_CLASSES.base,
               isActive ? LINK_CLASSES.active : LINK_CLASSES.inactive,
@@ -38,6 +39,9 @@ const Sidebar = ({ user, tasks }) => {
             <span className={`${isMobile ? "block" : "hidden lg:block"} ${LINK_CLASSES.text}`}>
               {text}
             </span>
+            {path === '/projects' && invitationCount > 0 && (
+              <span aria-label={`${invitationCount} new invitations`} className='ml-auto px-1.5 rounded-full bg-accent text-on-accent text-xs font-medium'>{invitationCount}</span>
+            )}
           </NavLink>
         </li>
       ))}
@@ -71,7 +75,7 @@ const Sidebar = ({ user, tasks }) => {
           </div>
 
           {renderMenuItems()}
-          <div className="hidden lg:block [@media(max-height:44rem)]:hidden">
+          <div className="hidden lg:block [@media(max-height:52rem)]:hidden">
             <div className={TIP_CARD.container}>
               <div className='flex items-start gap-3'>
                 <div className={TIP_CARD.iconWrapper}>
@@ -92,7 +96,7 @@ const Sidebar = ({ user, tasks }) => {
 
       {/* Mobile Sidebar */}
       {!mobileOpen && (
-        <button className={SIDEBAR_CLASSES.mobileButton} onClick={() => setMobileOpen(true)}>
+        <button aria-label="Open menu" className={SIDEBAR_CLASSES.mobileButton} onClick={() => setMobileOpen(true)}>
           <Menu className="w-5 h-5" />
         </button>
       )}
@@ -104,7 +108,7 @@ const Sidebar = ({ user, tasks }) => {
             <div className={SIDEBAR_CLASSES.mobileDrawer} onClick={(e) => e.stopPropagation()}>
               <div className="flex justify-between items-center mb-4 border-b border-line pb-2">
                 <h2 className='text-lg font-bold text-accent'>Menu</h2>
-                <button className="text-ink hover:text-accent" onClick={() => setMobileOpen(false)}>
+                <button aria-label="Close menu" className="text-ink hover:text-accent" onClick={() => setMobileOpen(false)}>
                   <X className="w-5 h-5" />
                 </button>
               </div>

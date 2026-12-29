@@ -1,15 +1,19 @@
 import User from "../model/userModel.js";
-import Task from "../model/taskModel.js";
+import { JWT_SECRET } from "../config/env.js";
+import { removeAccount } from "../services/accounts.js";
+import { createDemoUser } from "../services/demo.js";
 import { emailConfigured } from "../services/reminders.js";
 import validator from 'validator'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 
-const JWT_SECRET = process.env.JWT_SECRET || 'your_jwt_secret_here';
 const TOKEN_EXPIRES='24h';
 
 const MAX_AVATAR_LENGTH=90000;
 const AVATAR_PATTERN=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
+
+const DEMO_MESSAGE="This isn't available in the demo. Create a free account to use it.";
+const isText=(...values)=>values.every((value)=>typeof value === 'string' && value);
 
 const createToken=(user)=>jwt.sign({id:user._id, version:user.tokenVersion}, JWT_SECRET, {expiresIn:TOKEN_EXPIRES})
 
@@ -20,10 +24,10 @@ const createToken=(user)=>jwt.sign({id:user._id, version:user.tokenVersion}, JWT
 //REGISTER FUNCTION
 
 export async function registerUser(req,res){
-    const {name,email,password} = req.body;
+    const {name,email,password} = req.body || {};
 
     // To check if the fields are filled properly
-    if(!name || !email || !password){
+    if(!isText(name,email,password)){
         return res.status(400).json({success: false, message:"All Fields Are Required"})
     }
     if(!validator.isEmail(email)){ //will check if email IS email
@@ -52,8 +56,8 @@ export async function registerUser(req,res){
 
 //LOGIN Function
 export async function loginUser(req,res){
-    const {email,password} = req.body;
-    if(!email || !password){
+    const {email,password} = req.body || {};
+    if(!isText(email,password)){
         return res.status(400).json({success: false, message:"Email And Password Are Required"})
     }
     try{
@@ -68,6 +72,18 @@ export async function loginUser(req,res){
         const token = createToken(user);
         res.json({success:true,token,user:{id:user._id, name:user.name,email:user.email,avatar:user.avatar}});
 
+    }
+    catch(err){
+        console.log(err);
+        res.status(500).json({success:false,message:'Server Error'})
+    }
+}
+
+//START A DEMO (a private account with sample data, deleted after a day)
+export async function startDemo(req,res){
+    try{
+        const user = await createDemoUser();
+        res.status(201).json({success:true,token:createToken(user),user:{id:user._id,name:user.name,email:user.email,avatar:user.avatar}});
     }
     catch(err){
         console.log(err);
@@ -92,9 +108,12 @@ export async function getCurrentUser(req,res){
 //UPDATE USER PROFILE
 
 export async function updateProfile(req,res){
-    const {name,email} =req.body;
+    const {name,email} =req.body || {};
 
-    if(!name || !email || !validator.isEmail(email)){
+    if(req.user.isDemo){
+        return res.status(403).json({success:false,message:DEMO_MESSAGE})
+    }
+    if(!isText(name,email) || !validator.isEmail(email)){
         return res.status(400).json({success:false,message:"Valid name and Email required"})
     }
 
@@ -106,9 +125,9 @@ export async function updateProfile(req,res){
         const user = await User.findByIdAndUpdate(
             req.user.id,
             {name,email},
-            {new:true,runValidators:true, select:"name email"}
+            {new:true,runValidators:true}
         )
-        res.json({success:true,user})
+        res.json({success:true,user:{name:user.name,email:user.email}})
     }catch(err){
         console.log(err);
         res.status(500).json({success:false,message:'Server Error'})
@@ -118,8 +137,11 @@ export async function updateProfile(req,res){
 //Change Password Function
 
 export async function updatePassword(req,res){
-    const {currentPassword,newPassword} = req.body;
-    if(!currentPassword || !newPassword || newPassword.length<8){
+    const {currentPassword,newPassword} = req.body || {};
+    if(req.user.isDemo){
+        return res.status(403).json({success:false,message:DEMO_MESSAGE})
+    }
+    if(!isText(currentPassword,newPassword) || newPassword.length<8){
         return res.status(400).json({success:false,message:"Password invalid or too Short"})
     }
     try{
@@ -163,6 +185,9 @@ export async function updatePreferences(req,res){
     if(typeof emailReminders !== 'boolean'){
         return res.status(400).json({success:false,message:"Invalid preference"})
     }
+    if(req.user.isDemo){
+        return res.status(403).json({success:false,message:DEMO_MESSAGE})
+    }
     if(emailReminders && !emailConfigured){
         return res.status(503).json({success:false,message:"Email is not set up on the server yet"})
     }
@@ -187,10 +212,13 @@ export async function logoutAll(req,res){
     }
 }
 
-//DELETE ACCOUNT AND ALL ITS TASKS
+//DELETE ACCOUNT (its work in other people's projects passes to the project owner)
 
 export async function deleteAccount(req,res){
     const {password} = req.body || {};
+    if(req.user.isDemo){
+        return res.status(403).json({success:false,message:"Demo accounts are deleted automatically after a day"})
+    }
     if(typeof password !== 'string' || !password){
         return res.status(400).json({success:false,message:"Password is required"})
     }
@@ -199,8 +227,7 @@ export async function deleteAccount(req,res){
         if(!await bcrypt.compare(password,user.password)){
             return res.status(401).json({success:false,message:"Password is incorrect"})
         }
-        await Task.deleteMany({owner:user._id});
-        await User.deleteOne({_id:user._id});
+        await removeAccount(user._id);
         res.json({success:true,message:"Account deleted"})
     }catch(err){
         console.log(err);

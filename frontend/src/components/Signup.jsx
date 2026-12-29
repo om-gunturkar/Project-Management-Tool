@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, Lock, Mail, User, UserPlus } from 'lucide-react';
 import { toast } from 'react-toastify';
-import axios from 'axios';
 import ThemeToggle from './ThemeToggle';
+import api, { getErrorMessage } from '../utils/api';
 import './Login.css';
 
 const INITIAL_FORM = { name: "", email: "", password: "" };
@@ -12,40 +12,18 @@ const SignUp = ({ onSubmit, onSwitchMode, theme, onToggleTheme }) => {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  const url = "http://localhost:4000";
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
 
     try {
-      const { data } = await axios.post(`${url}/api/user/register`, formData, {
-        headers: { "Content-Type": "application/json" },
-      });
-
-      if (!data.success) throw new Error(data.message || "Signup failed");
-
-      let session = data;
-      if (!session.token) {
-        const res = await axios.post(`${url}/api/user/login`, {
-          email: formData.email,
-          password: formData.password,
-        });
-        session = res.data;
-      }
-      if (!session.token) throw new Error(session.message || "Account created. Please log in.");
-
-      localStorage.setItem("token", session.token);
-      localStorage.setItem("userId", session.user.id);
-
-      toast.success("Signed up successfully!");
-      onSubmit?.(session.user);
-      setFormData(INITIAL_FORM);
-
+      const { data } = await api.post('/user/register', formData);
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('userId', data.user.id);
+      toast.success('Signed up successfully!');
+      onSubmit?.(data.user);
     } catch (err) {
-      const msg = err.response?.data?.message || err.message || "Signup failed";
-      toast.error(msg);
-      console.error("Signup Error:", err.response || err);
+      toast.error(getErrorMessage(err));
     } finally {
       setLoading(false);
     }

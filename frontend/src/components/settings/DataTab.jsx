@@ -45,7 +45,7 @@ const DataTab = ({ tasks, onLogout }) => {
         </button>
       </SettingsCard>
 
-      <SettingsCard title="Delete account" description="This permanently deletes your account and all your tasks. It can't be undone.">
+      <SettingsCard title="Delete account" description="This permanently deletes your account, your projects and your tasks. Tasks you added to someone else's project pass to its owner. It can't be undone.">
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -58,7 +58,7 @@ const DataTab = ({ tasks, onLogout }) => {
       <ConfirmDialog
         open={open}
         title="Delete your account?"
-        message="Your account and all your tasks will be permanently deleted. Enter your password to confirm."
+        message="Your account, projects and tasks will be permanently deleted. Enter your password to confirm."
         confirmLabel="Delete account"
         busy={busy}
         onConfirm={deleteAccount}

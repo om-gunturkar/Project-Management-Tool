@@ -11,6 +11,8 @@ import {
     MoreVertical,
     Clock,
     Calendar,
+    Columns3,
+    FolderKanban,
 } from "lucide-react"
 
 // BACKEND TEST 
@@ -102,6 +104,9 @@ export const securityFields = [
 // SIDEBAR 
 export const menuItems = [
     { text: "Dashboard", path: "/", icon: <Home className="w-5 h-5" /> },
+    { text: "Board", path: "/board", icon: <Columns3 className="w-5 h-5" /> },
+    { text: "Calendar", path: "/calendar", icon: <Calendar className="w-5 h-5" /> },
+    { text: "Projects", path: "/projects", icon: <FolderKanban className="w-5 h-5" /> },
     { text: "Pending Tasks", path: "/pending", icon: <ListChecks className="w-5 h-5" /> },
     { text: "Completed Tasks", path: "/complete", icon: <CheckCircle2 className="w-5 h-5" /> },
 ]

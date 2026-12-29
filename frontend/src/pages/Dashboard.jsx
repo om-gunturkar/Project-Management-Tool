@@ -1,68 +1,30 @@
-import React, { useState, useMemo, useCallback } from 'react'
-import { ADD_BUTTON, EMPTY_STATE, FILTER_LABELS, FILTER_OPTIONS, FILTER_WRAPPER, HEADER, ICON_WRAPPER, LABEL_CLASS, PRIMARY_BUTTON, SELECT_CLASSES, STAT_CARD, STATS, STATS_GRID, TAB_ACTIVE, TAB_BASE, TAB_INACTIVE, TABS_WRAPPER, VALUE_CLASS, WRAPPER } from '../assets/dummy'
-import { HomeIcon, Plus, Icon, Filter, Calendar } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { FILTER_LABELS, FILTER_OPTIONS, FILTER_WRAPPER, HEADER, ICON_WRAPPER, PRIMARY_BUTTON, SELECT_CLASSES, STAT_CARD, STATS, STATS_GRID, TAB_ACTIVE, TAB_BASE, TAB_INACTIVE, TABS_WRAPPER, VALUE_CLASS } from '../assets/dummy'
+import { HomeIcon, Plus, Filter, Calendar } from 'lucide-react'
 import { useOutletContext } from 'react-router-dom'
 import TaskItem from '../components/TaskItem'
-import axios from 'axios'
 import TaskModal from '../components/TaskModal'
 import { getPreferences } from '../utils/preferences'
-
-const API_BASE = 'http://localhost:4000/api/tasks'
+import { isDueWithin, matchesSearch } from '../utils/tasks'
 
 const Dashboard = () => {
 
-  const { tasks, refreshTasks } = useOutletContext()
+  const { tasks, search, refreshTasks } = useOutletContext()
   const [showModal, setShowModal] = useState(false)
-  const [selectedTasks, setSelectTask] = useState(null)
   const [filter, setFilter] = useState(() => getPreferences().filter)
 
-  const stats = useMemo(() => ({
-    total: tasks.length,
-    lowPriority: tasks.filter(t => t.priority?.toLowerCase() === 'low').length,
-    mediumPriority: tasks.filter(t => t.priority?.toLowerCase() === 'medium').length,
-    highPriority: tasks.filter(t => t.priority?.toLowerCase() === 'high').length,
-    completed: tasks.filter(t => t.completed === true || t.completed === 1 || (
-      typeof t.completed === 'string' && t.completed.toLowerCase() === 'yes'
-    )).length
-  }), [tasks]);
+  const stats = useMemo(() => {
+    const count = (priority) => tasks.filter((task) => task.priority === priority).length
+    return { total: tasks.length, lowPriority: count('Low'), mediumPriority: count('Medium'), highPriority: count('High') }
+  }, [tasks])
 
-
-  //FILTER TASKS
-  const filteredTasks = useMemo(() => tasks.filter(task => {
-    const dueDate = new Date(task.dueDate);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const nextWeek = new Date(today); nextWeek.setDate(today.getDate() + 7);
-    switch (filter) {
-      case 'today':
-        return dueDate.toDateString() === today.toDateString();
-
-      case 'week':
-        return dueDate >= today && dueDate <= nextWeek;
-
-      case "high":
-      case "medium":
-      case "low":
-        return task.priority?.toLowerCase() === filter;
-
-      default:
-        return true; // 'all' or any other case, return all tasks
-    }
-  }), [tasks, filter]);
-
-  //Saving Tasks
-  const handleTaskSave = useCallback(async (taskData) => {
-    try {
-      if (taskData.id) await axios.put(`${API_BASE}/${taskData.id}/gp`, taskData);
-      refreshTasks();
-      setShowModal(false);
-      setSelectTask(null);
-
-    } catch (error) {
-      console.log("Error saving task : ", error)
-
-    }
-  }, [refreshTasks]);
+  const filteredTasks = useMemo(() => tasks.filter((task) => {
+    if (!matchesSearch(task, search)) return false
+    if (filter === 'all') return true
+    if (filter === 'today') return isDueWithin(task, 0)
+    if (filter === 'week') return isDueWithin(task, 7)
+    return task.priority?.toLowerCase() === filter
+  }), [tasks, filter, search])
 
   return (
     <div className="min-w-0 text-ink">
@@ -135,7 +97,7 @@ const Dashboard = () => {
               <h3 className='text-lg font-semibold mb-2 text-ink'>
                 No Tasks Found
               </h3>
-              <p className='text-sm text-muted mb-4'>{filter === "all" ? "Create your first tasks to get started" : "No task"}</p>
+              <p className='text-sm text-muted mb-4'>{search ? `Nothing matches "${search}"` : filter === "all" ? "Create your first task to get started" : "Try another filter"}</p>
 
             </div>
           ) : (
@@ -144,10 +106,6 @@ const Dashboard = () => {
                 task={task}
                 onRefresh={refreshTasks}
                 showCompleteCheckbox
-                onEdit={() => {
-                  setSelectTask(task);
-                  setShowModal(true);
-                }}
               />
             ))
           )}
@@ -162,15 +120,7 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* MODAL */}
-      <TaskModal isOpen={showModal || !!selectedTasks}
-        onClose={() => {
-          setShowModal(false);
-          setSelectTask(null);
-        }}
-        taskToEdit={selectedTasks}
-        onSave={handleTaskSave} />
-
+      <TaskModal isOpen={showModal} onClose={() => setShowModal(false)} onSave={refreshTasks} />
     </div>
   )
 }

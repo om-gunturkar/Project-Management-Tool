@@ -1,7 +1,6 @@
 import jwt from 'jsonwebtoken';
 import User from '../model/userModel.js';
-
-const JWT_SECRET = process.env.JWT_SECRET || 'your_jwt_secret_here';
+import { JWT_SECRET } from '../config/env.js';
 
 export default async function authMiddleware(req,res,next){
     //Grab The Bearer Token From Auth header
@@ -27,7 +26,7 @@ export default async function authMiddleware(req,res,next){
         req.user = user;
         next();
     }catch(err){
-        console.log("JWT Verification Failed",err)
+        console.log("JWT Verification Failed:",err.message)
         return res.status(401).json({success:false,message:"Token Invalid or Expired"})
     }
 }

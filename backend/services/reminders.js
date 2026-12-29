@@ -1,6 +1,7 @@
 import nodemailer from "nodemailer";
 import User from "../model/userModel.js";
 import Task from "../model/taskModel.js";
+import { getProjectIds } from "./access.js";
 
 const { EMAIL_USER, EMAIL_PASS } = process.env;
 const TIME_ZONE = process.env.REMINDER_TIMEZONE || "Asia/Kolkata";
@@ -35,8 +36,13 @@ export const sendReminders = async (transport = defaultTransport, now = new Date
 
   for (const user of users) {
     try {
+      const project = { $in: await getProjectIds(user._id) };
       const tasks = await Task.find({
-        owner: user._id,
+        $or: [
+          { owner: user._id, project: null },
+          { owner: user._id, assignee: null, project },
+          { assignee: user._id, project },
+        ],
         completed: false,
         dueDate: { $gte: start, $lt: end },
       });

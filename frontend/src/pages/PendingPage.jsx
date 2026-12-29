@@ -5,31 +5,20 @@ import { useOutletContext } from 'react-router-dom'
 import TaskItem from '../components/TaskItem'
 import TaskModal from '../components/TaskModal'
 import { getPreferences } from '../utils/preferences'
+import { matchesSearch, sortTasks } from '../utils/tasks'
 
 
 const PendingPage = () => {
 
-  const { tasks = [], refreshTasks } = useOutletContext();
+  const { tasks, search, refreshTasks } = useOutletContext();
   const [sortBy, setSortBy] = useState(() => getPreferences().sort)
-
-  const [selectedTask, setSelectedTask] = useState(null)
   const [showModal, setShowModal] = useState(false)
 
+  const sortedPendingTasks = useMemo(
+    () => sortTasks(tasks.filter((task) => !task.completed && matchesSearch(task, search)), sortBy),
+    [tasks, search, sortBy]
+  )
 
-
-  const sortedPendingTasks = useMemo(() => {
-    const filtered = tasks.filter(
-      (t) => !t.completed || (typeof t.completed === 'string' &&
-        t.completed.toLowerCase() === 'no')
-    )
-    return filtered.sort((a, b) => {
-      if (sortBy === 'newest') return new Date(b.createdAt) - new Date(a.createdAt);
-      if (sortBy === 'oldest') return new Date(a.createdAt) - new Date(b.createdAt);
-      const order = { high: 3, medium: 2, low: 1 }
-      return order[b.priority.toLowerCase()] - order[a.priority.toLowerCase()]
-    })
-
-  }, [tasks, sortBy])
   return (
     <div className={layoutClasses.container}>
       <div className={layoutClasses.headerWrapper}>
@@ -87,9 +76,9 @@ const PendingPage = () => {
               <div className={layoutClasses.emptyIconBg}>
                 <Clock className='w-8 h-8 text-accent' />
               </div>
-              <h3 className='text-lg font-semibold text-muted mb-2'>All Caught Up</h3>
+              <h3 className='text-lg font-semibold text-muted mb-2'>{search ? 'No Matching Tasks' : 'All Caught Up'}</h3>
               <p className='text-sm text-muted mb-4'>
-                No pending tasks - Great Work
+                {search ? `Nothing matches "${search}"` : 'No pending tasks - Great Work'}
               </p>
               <button onClick={() => setShowModal(true)} className={layoutClasses.emptyBtn}> Create New Task
 
@@ -99,20 +88,13 @@ const PendingPage = () => {
         ) : (
           sortedPendingTasks.map(task => (
             <TaskItem key={task._id || task.id} task={task}
-              showCompleteCheckbox onDelete={() => handleDelete(task._id || task.id)}
-              onToggleComplete={() => handleToggleComplete(
-                task._id || task.id,
-                t.completed
-              )}
-              onEdit={() => { setSelectedTask(task); setShowModal(true) }}
+              showCompleteCheckbox
               onRefresh={refreshTasks}
             />
           ))
         )}
       </div>
-      <TaskModal isOpen={!!selectedTask || showModal}
-        onClose={() => { setShowModal(false); setSelectedTask(null); refreshTasks(); }}
-        taskToEdit={selectedTask} />
+      <TaskModal isOpen={showModal} onClose={() => setShowModal(false)} onSave={refreshTasks} />
     </div>
   )
 }

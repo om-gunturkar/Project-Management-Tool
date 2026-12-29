@@ -4,38 +4,16 @@ import { CheckCircle2, Filter } from 'lucide-react';
 import { useOutletContext } from 'react-router-dom';
 import TaskItem from '../components/TaskItem';
 import { getPreferences } from '../utils/preferences';
+import { matchesSearch, sortTasks } from '../utils/tasks';
 
 const CompletePage = () => {
-  const { tasks, refreshTasks } = useOutletContext();
+  const { tasks, search, refreshTasks } = useOutletContext();
   const [sortBy, setSortBy] = useState(() => getPreferences().sort);
 
-  const sortedCompletedTasks = useMemo(() => {
-    return tasks
-      .filter(task =>
-        [true, 1, 'yes'].includes(
-          typeof task.completed === 'string'
-            ? task.completed.toLowerCase()
-            : task.completed
-        )
-      )
-      .sort((a, b) => {
-        switch (sortBy) {
-          case 'newest':
-            return new Date(b.createdAt) - new Date(a.createdAt);
-          case 'oldest':
-            return new Date(a.createdAt) - new Date(b.createdAt);
-          case 'priority': {
-            const order = { high: 3, medium: 2, low: 1 };
-            return (
-              order[b.priority?.toLowerCase()] -
-              order[a.priority?.toLowerCase()]
-            );
-          }
-          default:
-            return 0;
-        }
-      });
-  }, [tasks, sortBy]);
+  const sortedCompletedTasks = useMemo(
+    () => sortTasks(tasks.filter((task) => task.completed && matchesSearch(task, search)), sortBy),
+    [tasks, search, sortBy]
+  );
 
   return (
     <div className={CT_CLASSES.page}>
@@ -100,10 +78,10 @@ const CompletePage = () => {
               <CheckCircle2 className='w-6 h-6 md:w-8 text-accent' />
             </div>
             <h3 className='text-lg font-semibold text-muted'>
-              No Completed Tasks Yet!
+              {search ? 'No Matching Tasks' : 'No Completed Tasks Yet!'}
             </h3>
             <p className='text-muted text-sm'>
-              Complete some tasks and they will appear here.
+              {search ? `Nothing matches "${search}"` : 'Complete some tasks and they will appear here.'}
             </p>
           </div>
         ) : (

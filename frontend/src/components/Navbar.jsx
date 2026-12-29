@@ -5,7 +5,7 @@ import ConfirmDialog from './ConfirmDialog'
 import ThemeToggle from './ThemeToggle'
 
 
-const Navbar = ({ user = {}, onLogout, theme, onToggleTheme }) => {
+const Navbar = ({ user = {}, onLogout, theme, onToggleTheme, search }) => {
     const menuref = useRef(null)
     const [menuOpen, setMenuOpen] = useState(false)
     const [confirmOpen, setConfirmOpen] = useState(false)
@@ -44,7 +44,8 @@ const Navbar = ({ user = {}, onLogout, theme, onToggleTheme }) => {
                 </div>
 
                 {/* Right Side */}
-                <div className='flex items-center gap-2 md:gap-4'>
+                {search}
+                <div className='flex items-center gap-2 md:gap-4 shrink-0'>
                     <ThemeToggle theme={theme} onToggle={onToggleTheme} />
 
                     {/* User Dropdown Meny */}
@@ -63,7 +64,7 @@ const Navbar = ({ user = {}, onLogout, theme, onToggleTheme }) => {
 
                             <div className="text-left hidden md:block">
                                 <p className='text-sm font-medium text-ink'>{user.name}</p>
-                                <p className='text-xs text-muted font-normal '>{user.email}</p>
+                                <p className='truncate max-w-32 lg:max-w-56 text-xs text-muted font-normal '>{user.email}</p>
                             </div>
 
                             <ChevronDown className={`w-4 h-4 text-muted transition-transform duration-300 ${menuOpen ? 'rotate-180' : ""}`} />

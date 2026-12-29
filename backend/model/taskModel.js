@@ -26,6 +26,25 @@ const taskSchema = new mongoose.Schema({
         type:Boolean,
         default:false
     },
+    status:{
+        type:String,
+        enum:['todo','inprogress','done']
+    },
+    project:{
+        type:mongoose.Schema.Types.ObjectId,
+        ref:'Project',
+        default:null
+    },
+    assignee:{
+        type:mongoose.Schema.Types.ObjectId,
+        ref:'user',
+        default:null
+    },
+    subtasks:[{
+        _id:false,
+        title:{type:String,required:true},
+        completed:{type:Boolean,default:false}
+    }],
     remindedFor:{
         type:Date
     },

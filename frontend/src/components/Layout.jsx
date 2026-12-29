@@ -3,55 +3,52 @@ import Navbar from './Navbar'
 import Sidebar from './Sidebar'
 import { Clock, TrendingUp, Zap, Circle } from 'lucide-react'
 import { Outlet, useLocation } from 'react-router-dom';
-import Axios from 'axios'
+import SearchBox from './SearchBox'
+import api, { getErrorMessage } from '../utils/api'
+import { getProgress, isMine } from '../utils/tasks'
+
+const PANEL_PAGES = ['/', '/pending', '/complete'];
+const NO_SEARCH = ['/profile', '/projects'];
 
 const Layout = ({ onLogout, user, theme, onToggleTheme }) => {
 
-  const isSettings = useLocation().pathname === '/profile';
-  const [tasks, setTasks] = useState([]);
+  const { pathname } = useLocation();
+  const showPanels = PANEL_PAGES.includes(pathname);
+  const showSearch = !NO_SEARCH.includes(pathname);
+  const userId = localStorage.getItem('userId');
+  const [allTasks, setAllTasks] = useState([]);
+  const [projects, setProjects] = useState([]);
+  const [invitations, setInvitations] = useState([]);
+  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const fetchTasks = useCallback(async () => {
-    setError(null);
+  const refreshAll = useCallback(async () => {
     try {
-      const token = localStorage.getItem('token');
-      if (!token) throw new Error("No auth token found");
-
-      const { data } = await Axios.get("http://localhost:4000/api/tasks/gp", {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-
-      const arr = Array.isArray(data) ? data :
-        Array.isArray(data?.tasks) ? data.tasks :
-          Array.isArray(data?.data) ? data.data : [];
-
-      setTasks(arr);
+      const [taskRes, projectRes] = await Promise.all([api.get('/tasks/gp'), api.get('/projects')]);
+      setAllTasks(taskRes.data.tasks);
+      setProjects(projectRes.data.projects);
+      setInvitations(projectRes.data.invitations);
+      setError(null);
     } catch (err) {
-      console.log(err);
-      setError(err.message || "Could not load tasks");
-      if (err.response?.status === 401) onLogout();
+      if (err.response?.status === 401) return onLogout();
+      setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
   }, [onLogout]);
 
-  useEffect(() => { fetchTasks() }, [fetchTasks]);
+  useEffect(() => { refreshAll() }, [refreshAll]);
+
+  const tasks = useMemo(() => allTasks.filter((task) => isMine(task, userId)), [allTasks, userId]);
 
   const stats = useMemo(() => {
-    const completedTasks = tasks.filter(t =>
-      t.completed === true ||
-      t.completed === 1 ||
-      (typeof t.completed === "string" && t.completed.toLowerCase() === 'yes')
-    ).length;
-
-    const totalCount = tasks.length;
-    const pendingCount = totalCount - completedTasks;
-    const completionPercentage = totalCount ?
-      Math.round((completedTasks / totalCount) * 100) : 0;
-
+    const completedTasks = tasks.filter((task) => task.completed).length;
     return {
-      totalCount, completedTasks, pendingCount, completionPercentage
+      totalCount: tasks.length,
+      completedTasks,
+      pendingCount: tasks.length - completedTasks,
+      completionPercentage: getProgress(tasks),
     };
   }, [tasks]);
 
@@ -76,7 +73,7 @@ const Layout = ({ onLogout, user, theme, onToggleTheme }) => {
       <div className="bg-danger-soft text-danger p-4 rounded-xl border border-danger max-w-md">
         <p className="font-medium mb-2">Error loading tasks</p>
         <p className="text-sm">{error}</p>
-        <button onClick={fetchTasks} className='mt-4 py-2 px-4 bg-danger text-on-accent rounded-lg text-sm font-medium hover:opacity-90 transition-opacity'>
+        <button onClick={refreshAll} className='mt-4 py-2 px-4 bg-danger text-on-accent rounded-lg text-sm font-medium hover:opacity-90 transition-opacity'>
           Try Again
         </button>
       </div>
@@ -85,16 +82,18 @@ const Layout = ({ onLogout, user, theme, onToggleTheme }) => {
 
   return (
     <div className="min-h-screen bg-page text-ink">
-      <Navbar user={user} onLogout={onLogout} theme={theme} onToggleTheme={onToggleTheme} />
+      <Navbar user={user} onLogout={onLogout} theme={theme} onToggleTheme={onToggleTheme}
+        search={showSearch ? <SearchBox value={search} onChange={setSearch} className='hidden md:block w-full max-w-md mx-6' /> : null} />
       <div className='flex items-start gap-5 p-4 pb-24 md:p-5'>
-        <Sidebar user={user} tasks={tasks} />
+        <Sidebar user={user} tasks={tasks} invitationCount={invitations.length} />
 
-        <div className={`flex-1 min-w-0 grid grid-cols-1 items-start gap-5 ${isSettings ? '' : 'xl:grid-cols-[minmax(0,1fr)_20rem]'}`}>
+        <div className={`flex-1 min-w-0 grid grid-cols-1 items-start gap-5 ${showPanels ? 'xl:grid-cols-[minmax(0,1fr)_20rem]' : ''}`}>
           <main className='min-w-0'>
-            <Outlet context={{ tasks, refreshTasks: fetchTasks }} />
+            {showSearch && <SearchBox value={search} onChange={setSearch} className='md:hidden mb-4' />}
+            <Outlet context={{ tasks, allTasks, projects, invitations, search, userId, refreshTasks: refreshAll, refreshAll }} />
           </main>
 
-          {!isSettings && <aside className="grid items-start gap-5 md:grid-cols-2 xl:grid-cols-1">
+          {showPanels && <aside className="grid items-start gap-5 md:grid-cols-2 xl:grid-cols-1">
             <div className="bg-card rounded-xl p-4 shadow-sm border border-line">
               <h3 className='text-lg font-semibold mb-3 text-ink flex items-center gap-2'>
                 <TrendingUp className='w-5 h-5 text-accent' />

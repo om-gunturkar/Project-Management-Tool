@@ -1,3 +1,5 @@
+import { STATUSES } from './tasks'
+
 const HEADERS = ['Title', 'Description', 'Priority', 'Due date', 'Status', 'Created']
 
 const toDate = (value) => (value ? new Date(value).toISOString().split('T')[0] : '')
@@ -14,7 +16,7 @@ export const exportTasks = (tasks) => {
     task.description,
     task.priority,
     toDate(task.dueDate),
-    task.completed ? 'Completed' : 'Pending',
+    STATUSES.find(({ id }) => id === task.status)?.label,
     toDate(task.createdAt),
   ])
   const csv = [HEADERS, ...rows].map((row) => row.map(toCell).join(',')).join('\r\n')

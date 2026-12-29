@@ -1,11 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Eye, EyeOff, Lock, LogIn, Mail } from 'lucide-react';
 import { toast } from 'react-toastify';
-import axios from 'axios';
 import ThemeToggle from './ThemeToggle';
+import api, { getErrorMessage } from '../utils/api';
 import './Login.css';
-
-const API_URL = 'http://localhost:4000';
 
 const Login = ({ onSubmit, onSwitchMode, theme, onToggleTheme }) => {
   const [loading, setLoading] = useState(false);
@@ -25,16 +23,30 @@ const Login = ({ onSubmit, onSwitchMode, theme, onToggleTheme }) => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  const startSession = (data) => {
+    localStorage.setItem('token', data.token);
+    localStorage.setItem('userId', data.user.id);
+    onSubmit?.(data.user);
+  };
+
+  const handleDemo = async () => {
+    setLoading(true);
+    try {
+      const { data } = await api.post('/user/demo');
+      startSession(data);
+      toast.info('This is a private demo. It is deleted after a day.');
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+      setLoading(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
 
     try {
-      const { data } = await axios.post(`${API_URL}/api/user/login`, formData);
-      if (!data.token) throw new Error(data.message || 'Login failed');
-
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('userId', data.user.id);
+      const { data } = await api.post('/user/login', formData);
 
       if (rememberMe) {
         localStorage.setItem('email', formData.email);
@@ -42,14 +54,10 @@ const Login = ({ onSubmit, onSwitchMode, theme, onToggleTheme }) => {
         localStorage.removeItem('email');
       }
 
-      onSubmit?.({ token: data.token, userId: data.user.id, ...data.user });
+      startSession(data);
       toast.success('Login successful!');
     } catch (err) {
-      const message =
-        err.code === 'ERR_NETWORK'
-          ? "Can't reach the server. Check that the backend is running."
-          : err.response?.data?.message || err.message;
-      toast.error(message);
+      toast.error(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -126,7 +134,10 @@ const Login = ({ onSubmit, onSwitchMode, theme, onToggleTheme }) => {
           </label>
 
           <button type="submit" className="login-submit" disabled={loading}>
-            {loading ? 'Logging in...' : 'Log in'}
+            {loading ? 'Please wait...' : 'Log in'}
+          </button>
+          <button type="button" className="login-demo" disabled={loading} onClick={handleDemo}>
+            Try the demo
           </button>
         </form>
 

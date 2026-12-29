@@ -96,7 +96,7 @@ const PreferencesTab = ({ themeChoice, onThemeChange, reminders, setReminders })
       <SettingsCard title="Email reminders">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <p id="reminders-label" className="text-sm font-medium">Email me the day before a task is due</p>
+            <p id="reminders-label" className="text-sm font-medium">Email me the day before my tasks are due</p>
             {reminders.loaded && !reminders.available && (
               <p className="text-sm text-muted mt-1">Not available yet: email isn't set up on the server.</p>
             )}

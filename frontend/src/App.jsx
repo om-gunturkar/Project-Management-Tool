@@ -9,6 +9,10 @@ import Profile from './components/Profile'
 import Dashboard from './pages/Dashboard';
 import CompletePage from './pages/CompletePage';
 import PendingPage from './pages/PendingPage';
+import BoardPage from './pages/BoardPage';
+import CalendarPage from './pages/CalendarPage';
+import ProjectsPage from './pages/ProjectsPage';
+import ProjectPage from './pages/ProjectPage';
 import { getAvatarUrl } from './utils/avatar';
 
 const getInitialTheme = () => {
@@ -84,6 +88,10 @@ const App = () => {
 
       <Route element={currentUser ? <Layout user={currentUser} onLogout={handleLogout} {...themeProps} /> : <Navigate to='/login' replace />}>
         <Route path='/' element={<Dashboard />} />
+        <Route path='/board' element={<BoardPage />} />
+        <Route path='/calendar' element={<CalendarPage />} />
+        <Route path='/projects' element={<ProjectsPage />} />
+        <Route path='/projects/:id' element={<ProjectPage />} />
         <Route path='/pending' element={<PendingPage />} />
         <Route path='/complete' element={<CompletePage />} />
         <Route path='/profile' element={<Profile user={currentUser} setCurrentUser={setCurrentUser} onLogout={handleLogout} themeChoice={themeChoice} onThemeChange={changeTheme} />} />
