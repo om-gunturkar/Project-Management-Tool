@@ -16,7 +16,7 @@ import {
 // BACKEND TEST 
 // DUMMY DATA
 export const PRIMARY_BUTTON =
-    "bg-gradient-to-r from-orange-600 to-orange-400 text-white font-medium py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 hover:scale-[1.02] hover:shadow-lg transition-all duration-200 disabled:opacity-50";
+    "bg-accent text-on-accent font-medium py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 hover:bg-accent-hover transition-colors duration-200 disabled:opacity-50";
 
 const backendDummy = [
     {
@@ -53,7 +53,7 @@ const backendDummy = [
 
 // assets/formConstants.js
 export const baseControlClasses =
-    "w-full px-4 py-2.5 bg-gray-800 text-white border border-gray-700 rounded-lg placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-sm transition";
+    "w-full px-3 py-2.5 bg-field text-ink border border-field-border rounded-lg placeholder-muted focus:outline-none focus:ring-2 focus:ring-accent/25 focus:border-accent text-sm transition";
 
 export const priorityStyles = {
     Low: "bg-green-50 text-green-700 border-green-200",
@@ -107,34 +107,34 @@ export const menuItems = [
 ]
 
 export const SIDEBAR_CLASSES = {
-    desktop: "hidden md:flex flex-col fixed m-5 mt-16 h-auto w-auto lg:w-64 backdrop-blur-sm rounded-xl bg-gray-800 shadow border border-blue-900 hover:shadow-lg  z-20 transition-all duration-300",
-    mobileButton: "absolute md:hidden top-25 left-5 z-50 bg-blue-600 text-white p-2 rounded-full shadow-lg hover:bg-green-700 transition",
+    desktop: "hidden md:flex flex-col sticky top-[5.25rem] w-20 lg:w-60 shrink-0 max-h-[calc(100dvh-6.5rem)] overflow-y-auto rounded-xl bg-card shadow-sm border border-line",
+    mobileButton: "fixed md:hidden bottom-5 left-5 z-40 bg-accent text-on-accent p-3 rounded-full shadow-lg hover:bg-accent-hover transition",
     mobileDrawerBackdrop: "fixed inset-0 bg-black/40 backdrop-blur-sm",
-    mobileDrawer: "absolute top-0 left-0 w-64 h-full bg-white/90 backdrop-blur-md border-r border-green-100 shadow-lg z-50 p-4 flex flex-col space-y-6",
+    mobileDrawer: "absolute top-0 left-0 w-64 h-full bg-card border-r border-line shadow-lg z-50 p-4 flex flex-col space-y-6",
 }
 
 export const LINK_CLASSES = {
-    base: "group flex items-center justify-center px-4 py-3 rounded-xl transition-all duration-300",
-    active: " bg-gray-700 border-l-4 border-blue-500 text-blue-200 font-medium shadow-sm",
-    inactive: "hover:bg-gray-700 text-gray-300 hover:text-blue-500",
-    icon: "transition-transform duration-300 group-hover:scale-110 text-blue-500",
+    base: "group flex items-center justify-center px-4 py-2.5 rounded-xl transition-colors duration-200",
+    active: "bg-accent-soft text-accent font-medium",
+    inactive: "hover:bg-field text-muted hover:text-accent",
+    icon: "transition-transform duration-300 group-hover:scale-110",
     text: "text-sm font-medium ml-2",
 }
 
 export const PRODUCTIVITY_CARD = {
-    container: "bg-gray-700 rounded-xl p-3 border border-blue-100",
+    container: "bg-field rounded-xl p-3 border border-line",
     header: "flex items-center justify-between mb-2",
-    label: "text-xs font-semibold text-white",
-    badge: "text-xs bg-blue-200 text-blue-700 px-2 py-0.5 rounded-full",
-    barBg: "w-full h-2 bg-blue-200 rounded-full overflow-hidden",
-    barFg: "h-full bg-gradient-to-r from-blue-500 to-green-600 animate-pulse",
+    label: "text-xs font-semibold text-ink",
+    badge: "text-xs bg-accent-soft text-accent px-2 py-0.5 rounded-full",
+    barBg: "w-full h-2 bg-accent-soft rounded-full overflow-hidden",
+    barFg: "h-full bg-accent transition-all duration-500",
 }
 
 export const TIP_CARD = {
-    container: "bg-gray-700 rounded-xl p-4 border border-blue-100",
-    iconWrapper: "p-2 bg-blue-100 rounded-lg",
-    title: "text-sm font-semibold text-white",
-    text: "text-xs text-white mt-1",
+    container: "bg-field rounded-xl p-3 border border-line",
+    iconWrapper: "p-2 bg-accent-soft rounded-lg",
+    title: "text-sm font-semibold text-ink",
+    text: "text-xs text-muted mt-1",
 }
 
 // SIGNUP 
@@ -150,45 +150,45 @@ export const MESSAGE_ERROR = "bg-red-50 text-red-600 p-3 rounded-lg text-sm mb-4
 // TASK ITEM
 export const getPriorityColor = (priority) => {
     const colors = {
-        low: "border-green-500 bg-green-50/50 text-green-700",
-        medium: "border-green-500 bg-green-50/50 text-green-600",
-        high: "border-fuchsia-800 bg-fuchsia-50/50 text-fuchsia-800",
+        low: "border-success bg-success-soft text-success",
+        medium: "border-warning bg-warning-soft text-warning",
+        high: "border-danger bg-danger-soft text-danger",
     }
-    return colors[priority?.toLowerCase()] || "border-gray-500 bg-gray-50/50 text-gray-700"
+    return colors[priority?.toLowerCase()] || "border-line bg-field text-muted"
 }
 
 export const getPriorityBadgeColor = (priority) => {
     switch (priority) {
         case 'Low':
-            return 'bg-green-100 text-green-800 border-green-300'
+            return 'bg-success-soft text-success'
         case 'Medium':
-            return 'bg-yellow-100 text-yellow-800 border-yellow-300'
+            return 'bg-warning-soft text-warning'
         case 'High':
-            return 'bg-red-100 text-red-800 border-red-300'
+            return 'bg-danger-soft text-danger'
         default:
-            return 'bg-gray-100 text-gray-800'
+            return 'bg-field text-muted'
     }
 }
 
 // DASHBOARD
 // UI Constants
 export const WRAPPER = "p-4 pt-0 md:p-6 md:pt-0 min-h-screen overflow-hidden"
-export const HEADER = "flex flex-col md:flex-row justify-between items-start md:items-center mb-4 md:mb-6 gap-3"
+export const HEADER = "flex flex-wrap items-center justify-between gap-3 mb-5 md:min-h-14"
 export const ADD_BUTTON =
     "flex items-center gap-2 bg-gradient-to-r from-blue-400 via-green-500 to-teal-500 text-white px-4 py-2 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 w-full md:w-auto justify-center text-sm md:text-base"
-export const STATS_GRID = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-4 md:mb-6"
+export const STATS_GRID = "grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5"
 export const STAT_CARD =
-    "p-3 md:p-4 rounded-xl bg-slate-800 shadow-sm hover:shadow-md transition-all duration-300 min-w-0"
-export const ICON_WRAPPER = "p-1.5 md:p-2 rounded-lg"
-export const VALUE_CLASS = "text-lg md:text-2xl font-bold truncate"
+    "p-3 md:p-4 rounded-xl bg-card shadow-sm min-w-0"
+export const ICON_WRAPPER = "p-1.5 rounded-lg"
+export const VALUE_CLASS = "text-2xl font-bold leading-none"
 export const LABEL_CLASS = "text-xs text-gray-500 truncate"
 
 // Stats definitions
 export const STATS = [
-    { key: "total", label: "Total Tasks", icon: HomeIcon, iconColor: "bg-blue-100 text-blue-600", valueKey: "total", gradient: true, borderColor: "border-blue-500", textColor: "text-blue-600" },
-    { key: "lowPriority", label: "Low Priority", icon: Flame, iconColor: "bg-green-100 text-green-600", borderColor: "border-green-500", valueKey: "lowPriority", textColor: "text-green-600" },
-    { key: "mediumPriority", label: "Medium Priority", icon: Flame, iconColor: "bg-orange-100 text-orange-600", borderColor: "border-orange-500", valueKey: "mediumPriority", textColor: "text-orange-600" },
-    { key: "highPriority", label: "High Priority", icon: Flame, iconColor: "bg-red-100 text-red-600", borderColor: "border-red-500", valueKey: "highPriority", textColor: "text-red-600" },
+    { key: "total", label: "Total Tasks", icon: HomeIcon, iconColor: "bg-accent-soft text-accent", valueKey: "total", gradient: true, borderColor: "border-line", textColor: "text-accent" },
+    { key: "lowPriority", label: "Low Priority", icon: Flame, iconColor: "bg-success-soft text-success", borderColor: "border-line", valueKey: "lowPriority", textColor: "text-success" },
+    { key: "mediumPriority", label: "Medium Priority", icon: Flame, iconColor: "bg-warning-soft text-warning", borderColor: "border-line", valueKey: "mediumPriority", textColor: "text-warning" },
+    { key: "highPriority", label: "High Priority", icon: Flame, iconColor: "bg-danger-soft text-danger", borderColor: "border-line", valueKey: "highPriority", textColor: "text-danger" },
 ]
 
 // Filter options
@@ -210,12 +210,12 @@ export const EMPTY_STATE = {
 }
 
 // Filter UI Constants
-export const FILTER_WRAPPER = "flex items-center justify-between bg-slate-800 p-4 rounded-xl shadow-sm"
-export const SELECT_CLASSES = "px-3 py-2 border border-blue-100 rounded-lg focus:ring-2 focus:ring-blue-500 md:hidden text-sm"
-export const TABS_WRAPPER = "hidden md:flex space-x-1 bg-blue-100 p-1 rounded-lg cursor-pointer "
+export const FILTER_WRAPPER = "flex items-center justify-between gap-3 bg-card border border-line px-4 py-3 rounded-xl shadow-sm"
+export const SELECT_CLASSES = "px-3 py-2 bg-field text-ink border border-field-border rounded-lg md:hidden text-sm"
+export const TABS_WRAPPER = "hidden md:flex space-x-1 bg-field border border-line p-1 rounded-lg"
 export const TAB_BASE = "px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer "
-export const TAB_ACTIVE = "bg-white text-blue-700 shadow-sm border"
-export const TAB_INACTIVE = "text-gray-600 hover:bg-blue-100/50"
+export const TAB_ACTIVE = "bg-card text-accent shadow-sm"
+export const TAB_INACTIVE = "text-muted hover:text-accent"
 
 
 // COMPLETE TASK
@@ -227,12 +227,12 @@ export const SORT_OPTIONS = [
 
 // CSS class groups
 export const CT_CLASSES = {
-    page: "p-4 pt-0 md:p-6 min-h-screen overflow-hidden",
-    header: "flex flex-col md:flex-row justify-between items-start md:items-center mb-6 md:mb-8 gap-3 md:gap-4",
-    titleWrapper: "flex-1 min-w-0",
-    title: "text-xl md:text-2xl lg:text-3xl font-bold text-gray-800 flex items-center gap-2 truncate",
+    page: "min-w-0",
+    header: "flex flex-wrap items-center justify-between gap-3 mb-5 md:min-h-14",
+    titleWrapper: "min-w-0",
+    title: "text-2xl font-bold text-ink flex items-center gap-2 whitespace-nowrap",
     subtitle: "text-xs md:text-sm text-gray-500 mt-1 ml-7 md:ml-8",
-    sortContainer: "w-full md:w-auto mt-2 md:mt-0",
+    sortContainer: "w-full md:w-auto",
     sortBox: "flex items-center justify-between bg-blue-200 p-3 md:p-3 rounded-xl shadow-sm border border-blue-100 w-full md:w-auto",
     filterLabel: "flex items-center gap-2 text-gray-700 font-medium",
     select: "px-2 py-1 md:px-3 md:py-2 border border-green-100 rounded-lg focus:ring-2 focus:ring-green-500 md:hidden text-xs md:text-sm",
@@ -240,70 +240,70 @@ export const CT_CLASSES = {
     btnBase: "px-2 py-1 md:px-3 md:py-1.5 rounded-lg text-xs font-medium transition-all duration-200 flex items-center gap-1",
     btnActive: "bg-white text-green-700 shadow-sm border border-green-100",
     btnInactive: "text-gray-600 hover:text-green-700 hover:bg-green-100/50",
-    list: "space-y-3 md:space-y-4",
-    emptyState: "p-4 md:p-8 bg-gray-800 rounded-xl shadow-sm border border-blue-400 text-center",
-    emptyIconWrapper: "w-12 h-12 md:w-16 md:h-16 bg-blue-200 rounded-full flex items-center justify-center mx-auto mb-3 md:mb-4",
+    list: "space-y-3",
+    emptyState: "p-8 bg-card rounded-xl shadow-sm border border-line text-center",
+    emptyIconWrapper: "w-12 h-12 md:w-16 md:h-16 bg-accent-soft rounded-full flex items-center justify-center mx-auto mb-3 md:mb-4",
     emptyTitle: "text-base md:text-lg font-semibold text-gray-500 mb-2",
     emptyText: "text-xs md:text-sm text-gray-400",
 }
 
 // constants/cssClasses.js
 export const layoutClasses = {
-    container: "p-6 pt-0 min-h-screen overflow-hidden",
-    headerWrapper: "flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4",
-    sortBox: "flex items-center justify-between bg-blue-100 p-3 rounded-xl shadow-sm border border-blue-100 w-full md:w-auto ",
-    select: "px-3 py-2 border border-blue-100 rounded-lg  focus:ring-2 focus:ring-blue-500 md:hidden text-sm",
-    tabWrapper: "hidden md:flex p-3 space-x-1 bg-blue-100 p-1 rounded-lg ml-3",
+    container: "min-w-0",
+    headerWrapper: "flex flex-wrap items-center justify-between gap-3 mb-5 md:min-h-14",
+    sortBox: "flex items-center justify-between gap-3 bg-card pl-3 p-2 rounded-xl shadow-sm border border-line w-full md:w-auto",
+    select: "px-3 py-2 bg-field text-ink border border-field-border rounded-lg md:hidden text-sm",
+    tabWrapper: "hidden md:flex space-x-1 bg-field border border-line p-1 rounded-lg",
     tabButton: (active) =>
         `px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 flex items-center gap-1.5 ${active
-            ? "bg-white text-blue-700 shadow-sm border border-blue-100"
-            : "text-gray-600 hover:text-blue-700 hover:bg-blue-100/50"
+            ? "bg-card text-accent shadow-sm"
+            : "text-muted hover:text-accent"
         }`,
-    addBox: "hidden md:block p-5 border-2 border-dashed border-blue-200 rounded-xl hover:border-blue-400 transition-colors cursor-pointer mb-6 bg-gray-800 group",
-    emptyState: "p-8 bg-gray-800 rounded-xl shadow-sm border border-blue-400 text-center",
-    emptyIconBg: "w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4",
-    emptyBtn: "px-4 py-2  bg-blue-600 text-white rounded-lg text-sm font-medium transition-colors",
+    addBox: "hidden md:block p-3 border-2 border-dashed border-field-border rounded-xl hover:border-accent transition-colors cursor-pointer mb-3 bg-card group",
+    emptyState: "p-8 bg-card rounded-xl shadow-sm border border-line text-center",
+    emptyIconBg: "w-16 h-16 bg-accent-soft rounded-full flex items-center justify-center mx-auto mb-4",
+    emptyBtn: "px-4 py-2 bg-accent text-on-accent hover:bg-accent-hover rounded-lg text-sm font-medium transition-colors",
 };
 
 
 // TASK ITEM
 // Menu options for task actions
 export const MENU_OPTIONS = [
-    { action: "edit", label: "Edit Task", icon: <Edit2 size={14} className="text-green-600" /> },
-    { action: "delete", label: "Delete Task", icon: <Trash2 size={14} className="text-red-600" /> },
+    { action: "edit", label: "Edit Task", icon: <Edit2 size={14} className="text-accent" /> },
+    { action: "delete", label: "Delete Task", icon: <Trash2 size={14} className="text-danger" /> },
 ]
 
 // CSS class groups for TaskItem
 export const TI_CLASSES = {
-    wrapper: "group p-4 sm:p-5 rounded-xl shadow-md bg-gray-900 border border-gray-700 hover:shadow-lg transition-all duration-300",
+    wrapper: "group flex items-start justify-between gap-3 px-4 py-3 rounded-xl shadow-sm bg-card border hover:shadow-md transition-shadow duration-300",
 
     leftContainer: "flex items-start gap-2 sm:gap-3 flex-1 min-w-0",
 
-    completeBtn: "mt-0.5 sm:mt-1 p-1 sm:p-1.5 rounded-full hover:bg-gray-700 transition-colors duration-300",
+    completeBtn: "p-1 rounded-full hover:bg-field transition-colors duration-300",
 
     checkboxIconBase: "w-4 h-4 sm:w-5 sm:h-5",
 
-    titleBase: "text-base sm:text-lg font-medium truncate text-white",
+    titleBase: "text-base font-medium truncate",
 
     priorityBadge: "text-xs px-2 py-0.5 rounded-full shrink-0",
 
-    description: "text-sm text-gray-400 mt-1 truncate",
+    description: "text-sm text-muted truncate",
 
-    subtasksContainer: "mt-3 sm:mt-4 space-y-2 sm:space-y-3 bg-gray-800 p-2 sm:p-3 rounded-lg border border-gray-700",
+    subtasksContainer: "mt-3 sm:mt-4 space-y-2 sm:space-y-3 bg-field p-2 sm:p-3 rounded-lg border border-line",
 
-    progressBarBg: "h-1.5 bg-gray-700 rounded-full overflow-hidden",
+    progressBarBg: "h-1.5 bg-accent-soft rounded-full overflow-hidden",
 
-    progressBarFg: "h-full bg-gradient-to-r from-purple-500 to-blue-500 transition-all duration-300",
+    progressBarFg: "h-full bg-accent transition-all duration-300",
 
-    rightContainer: "flex flex-col items-end gap-2 sm:gap-3",
+    rightContainer: "flex flex-col items-end sm:flex-row-reverse sm:items-center gap-2 sm:gap-3 shrink-0",
 
-    menuButton: "p-1 sm:p-1.5 hover:bg-gray-700 rounded-lg text-gray-400 hover:text-white transition-colors duration-200",
+    menuButton: "p-1 sm:p-1.5 hover:bg-field rounded-lg text-muted hover:text-ink transition-colors duration-200",
 
-    menuDropdown: "absolute right-0 mt-1 w-40 sm:w-48 bg-gray-800 border border-gray-700 rounded-xl shadow-lg z-10 overflow-hidden",
+    menuDropdown: "absolute right-0 mt-1 w-40 sm:w-48 bg-card border border-line rounded-xl shadow-lg z-10 overflow-hidden",
 
-    dateRow: "flex items-center gap-1.5 text-xs font-medium whitespace-nowrap text-gray-400",
+    dateRow: "flex items-center gap-1.5 text-xs font-medium whitespace-nowrap",
 
-    createdRow: "flex items-center gap-1.5 text-xs text-gray-500 whitespace-nowrap",
+    createdRow: "flex items-center gap-1.5 text-xs text-muted whitespace-nowrap",
 }
 // APP.JSX
 const data = { name: 'John Doe' };

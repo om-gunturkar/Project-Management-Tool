@@ -1,22 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Lock, LogIn, Mail, Moon, Sun } from 'lucide-react';
-import { toast, ToastContainer } from 'react-toastify';
+import { Eye, EyeOff, Lock, LogIn, Mail } from 'lucide-react';
+import { toast } from 'react-toastify';
 import axios from 'axios';
-import 'react-toastify/dist/ReactToastify.css';
+import ThemeToggle from './ThemeToggle';
 import './Login.css';
 
 const API_URL = 'http://localhost:4000';
 
-const getInitialTheme = () => {
-  const saved = localStorage.getItem('theme');
-  if (saved === 'light' || saved === 'dark') return saved;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-};
-
-const Login = ({ onSubmit, onSwitchMode }) => {
-  const navigate = useNavigate();
-  const [theme, setTheme] = useState(getInitialTheme);
+const Login = ({ onSubmit, onSwitchMode, theme, onToggleTheme }) => {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(() => Boolean(localStorage.getItem('email')));
@@ -25,17 +16,9 @@ const Login = ({ onSubmit, onSwitchMode }) => {
     password: '',
   }));
 
-  const isDark = theme === 'dark';
-
   useEffect(() => {
     localStorage.removeItem('password');
   }, []);
-
-  const toggleTheme = () => {
-    const next = isDark ? 'light' : 'dark';
-    setTheme(next);
-    localStorage.setItem('theme', next);
-  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -60,8 +43,7 @@ const Login = ({ onSubmit, onSwitchMode }) => {
       }
 
       onSubmit?.({ token: data.token, userId: data.user.id, ...data.user });
-      toast.success('Login successful! Redirecting...');
-      setTimeout(() => navigate('/'), 1000);
+      toast.success('Login successful!');
     } catch (err) {
       const message =
         err.code === 'ERR_NETWORK'
@@ -79,24 +61,15 @@ const Login = ({ onSubmit, onSwitchMode }) => {
   };
 
   return (
-    <div className="login-page" data-theme={theme}>
-      <ToastContainer position="top-center" autoClose={3000} hideProgressBar theme={theme} />
-
-      <button
-        type="button"
-        className="login-theme-toggle"
-        onClick={toggleTheme}
-        aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
-      >
-        {isDark ? <Sun size={20} /> : <Moon size={20} />}
-      </button>
+    <div className="login-page">
+      <ThemeToggle theme={theme} onToggle={onToggleTheme} className="login-theme-toggle" />
 
       <main className="login-card">
         <div className="login-badge">
           <LogIn size={24} />
         </div>
         <h1 className="login-heading">Welcome back</h1>
-        <p className="login-subheading">Sign in to continue to TaskFlow</p>
+        <p className="login-subheading">Sign in to continue to FocusFlow</p>
 
         <form className="login-form" onSubmit={handleSubmit}>
           <div>

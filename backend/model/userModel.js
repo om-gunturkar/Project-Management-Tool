@@ -13,6 +13,18 @@ const userSchema= new mongoose.Schema({
     password:{
         type:String,
         required:true,
+    },
+    avatar:{
+        type:String,
+        default:''
+    },
+    emailReminders:{
+        type:Boolean,
+        default:false
+    },
+    tokenVersion:{
+        type:Number,
+        default:0
     }
 })
 
@@ -21,4 +33,4 @@ const userModel=mongoose.models.user || mongoose.model("user", userSchema);
 //mongoose.model("user", userSchema): If not defined, it creates a new model named "user" using userSchema.
 
 
-export default userModel;
+export default userModel;

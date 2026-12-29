@@ -4,6 +4,7 @@ import "dotenv/config";
 import { connectDB } from "./config/db.js";
 import userRouter from "./routes/userRoute.js";
 import taskRouter from "./routes/taskRoute.js";
+import { startReminders } from "./services/reminders.js";
 
 const app = express();
 const port = process.env.PORT || 4000;
@@ -26,6 +27,7 @@ app.get("/", (req, res) => {
 
 app.listen(port, () => {
   console.log(`Server started on http://localhost:${port}`);
+  startReminders();
 });
 
 app.use(

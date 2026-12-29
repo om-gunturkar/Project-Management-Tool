@@ -4,12 +4,13 @@ import { Clock, Filter, ListChecks, Plus } from 'lucide-react'
 import { useOutletContext } from 'react-router-dom'
 import TaskItem from '../components/TaskItem'
 import TaskModal from '../components/TaskModal'
+import { getPreferences } from '../utils/preferences'
 
 
 const PendingPage = () => {
 
   const { tasks = [], refreshTasks } = useOutletContext();
-  const [sortBy, setSortBy] = useState('newest')
+  const [sortBy, setSortBy] = useState(() => getPreferences().sort)
 
   const [selectedTask, setSelectedTask] = useState(null)
   const [showModal, setShowModal] = useState(false)
@@ -33,16 +34,16 @@ const PendingPage = () => {
     <div className={layoutClasses.container}>
       <div className={layoutClasses.headerWrapper}>
         <div>
-          <h1 className='text-2xl md:text-3xl font-bold bg-gradient-to-r from-blue-500 to-green-400 bg-clip-text text-transparent flex items-center gap-2'>
-            <ListChecks className='text-green-500' />Pending Tasks
+          <h1 className='text-2xl font-bold text-ink flex items-center gap-2'>
+            <ListChecks className='w-6 h-6 shrink-0 text-accent' />Pending Tasks
           </h1>
-          <p className='text-sm text-gray-500 mt-1 ml-7 '>
-            {sortedPendingTasks.length} task{sortedPendingTasks !== 1 && 's'}  Needing Your Attention
+          <p className='text-sm text-muted mt-1'>
+            {sortedPendingTasks.length} task{sortedPendingTasks.length !== 1 && 's'} Needing Your Attention
           </p>
         </div>
         <div className={layoutClasses.sortBox}>
-          <div className='flex items-center gap-2 text-gray-700 font-medium'>
-            <Filter className='w-4 h-4 text-blue-500' />
+          <div className='flex items-center gap-2 text-ink font-medium'>
+            <Filter className='w-4 h-4 text-accent' />
             <span className='text-sm'>Sort By :</span>
 
           </div>
@@ -67,9 +68,9 @@ const PendingPage = () => {
       </div>
 
       <div className={layoutClasses.addBox} onClick={() => setShowModal(true)}
-      ><div className='flex items-center justify-center gap-3 text-gray-50 group-hover:text-blue-400 transition-colors'>
-          <div className='w-8 h-8 rounded-full bg-gray-800 flex items-center justify-center shadow-sm group-hover:shadow-md transition-all duration-200'>
-            <Plus className='text-blue-500' size={18} />
+      ><div className='flex items-center justify-center gap-3 text-ink group-hover:text-accent transition-colors'>
+          <div className='w-8 h-8 rounded-full bg-accent-soft flex items-center justify-center shadow-sm group-hover:shadow-md transition-all duration-200'>
+            <Plus className='text-accent' size={18} />
 
           </div>
           <span className='font-medium'>
@@ -79,15 +80,15 @@ const PendingPage = () => {
         </div>
 
       </div>
-      <div className='space-y-4'>
+      <div className='space-y-3'>
         {sortedPendingTasks.length === 0 ? (
           <div className={layoutClasses.emptyState}>
             <div className='min-w-xs mx-auto py-6'>
               <div className={layoutClasses.emptyIconBg}>
-                <Clock className='w-8 h-8 text-blue-500' />
+                <Clock className='w-8 h-8 text-accent' />
               </div>
-              <h3 className='text-lg font-semibold text-gray-500 mb-2'>All Caught Up</h3>
-              <p className='text-sm text-gray-500 mb-4'>
+              <h3 className='text-lg font-semibold text-muted mb-2'>All Caught Up</h3>
+              <p className='text-sm text-muted mb-4'>
                 No pending tasks - Great Work
               </p>
               <button onClick={() => setShowModal(true)} className={layoutClasses.emptyBtn}> Create New Task

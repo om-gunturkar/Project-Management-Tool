@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { baseControlClasses, DEFAULT_TASK } from '../assets/dummy'
 import { AlignLeft, Calendar, CheckCircle, Flag, PlusCircle, Save, X } from 'lucide-react'
 import { PRIMARY_BUTTON } from '../assets/dummy'
+import { getPreferences } from '../utils/preferences'
 
 const API_BASE = 'http://localhost:4000/api/tasks'
 
@@ -25,7 +26,7 @@ const TaskModal = ({ isOpen, onClose, taskToEdit, onSave, onLogout }) => {
                 id: taskToEdit._id,
             });
         } else {
-            setTaskData(DEFAULT_TASK);
+            setTaskData({ ...DEFAULT_TASK, priority: getPreferences().priority });
         }
         setError(null);
     }, [isOpen, taskToEdit]);
@@ -86,17 +87,17 @@ const TaskModal = ({ isOpen, onClose, taskToEdit, onSave, onLogout }) => {
 
     return (
         <div className='fixed inset-0 backdrop-blur-sm bg-black/60 z-50 flex items-center justify-center p-4'>
-            <div className='bg-gray-900 border border-gray-700 rounded-xl max-w-md w-full shadow-2xl relative p-6 text-white animate-fadeIn'>
+            <div className='bg-card border border-line rounded-xl max-w-md w-full max-h-full overflow-y-auto shadow-2xl relative p-6 text-ink animate-fadeIn'>
 
                 {/* Header */}
                 <div className='flex justify-between items-center mb-6'>
-                    <h2 className='text-2xl font-bold text-white flex items-center gap-2'>
-                        {taskData.id ? <Save className='text-[#1FA2FF] w-5 h-5' /> :
-                            <PlusCircle className='text-[#1FA2FF] w-5 h-5' />}
+                    <h2 className='text-2xl font-bold text-ink flex items-center gap-2'>
+                        {taskData.id ? <Save className='text-accent w-5 h-5' /> :
+                            <PlusCircle className='text-accent w-5 h-5' />}
                         {taskData.id ? 'Edit Task' : 'Add New Task'}
                     </h2>
 
-                    <button onClick={onClose} className="p-2 bg-red-600 hover:bg-red-500 text-white rounded-lg transition-colors duration-200">
+                    <button type="button" aria-label="Close" onClick={onClose} className="p-2 text-muted hover:text-danger hover:bg-danger-soft rounded-lg transition-colors duration-200">
                         <X className='w-5 h-5' />
                     </button>
                 </div>
@@ -106,22 +107,22 @@ const TaskModal = ({ isOpen, onClose, taskToEdit, onSave, onLogout }) => {
 
                     {/* Error */}
                     {error && (
-                        <div className='bg-red-900/30 border border-red-500 text-red-300 text-sm rounded-lg p-2'>
+                        <div className='bg-danger-soft border border-danger text-danger text-sm rounded-lg p-2'>
                             {error}
                         </div>
                     )}
 
                     {/* Title */}
                     <div>
-                        <label className='block text-sm font-medium text-gray-300 mb-1'>Task Title</label>
-                        <div className='flex items-center border border-gray-700 bg-gray-800 rounded-lg px-3 py-2.5 focus-within:ring-2 focus-within:ring-orange-500'>
+                        <label className='block text-sm font-medium text-muted mb-1'>Task Title</label>
+                        <div className='flex items-center border border-field-border bg-field rounded-lg px-3 py-2.5 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25'>
                             <input
                                 type="text"
                                 name="title"
                                 required
                                 value={taskData.title}
                                 onChange={handleChange}
-                                className='w-full bg-transparent text-white placeholder-gray-400 focus:outline-none text-sm'
+                                className='w-full bg-transparent text-ink placeholder-muted focus:outline-none text-sm'
                                 placeholder='Enter Task Title'
                             />
                         </div>
@@ -129,8 +130,8 @@ const TaskModal = ({ isOpen, onClose, taskToEdit, onSave, onLogout }) => {
 
                     {/* Description */}
                     <div>
-                        <label className='flex items-center gap-1 text-sm font-medium text-gray-300 mb-1'>
-                            <AlignLeft className='w-4 h-4 text-[#1FA2FF]' />
+                        <label className='flex items-center gap-1 text-sm font-medium text-muted mb-1'>
+                            <AlignLeft className='w-4 h-4 text-accent' />
                             Description
                         </label>
                         <textarea
@@ -138,7 +139,7 @@ const TaskModal = ({ isOpen, onClose, taskToEdit, onSave, onLogout }) => {
                             rows="3"
                             onChange={handleChange}
                             value={taskData.description}
-                            className={`${baseControlClasses} bg-gray-800 text-white border-gray-700 placeholder-gray-400`}
+                            className={baseControlClasses}
                             placeholder='Add Details About Your Tasks'
                         />
                     </div>
@@ -146,15 +147,15 @@ const TaskModal = ({ isOpen, onClose, taskToEdit, onSave, onLogout }) => {
                     {/* Priority + Date */}
                     <div className='grid grid-cols-2 gap-4'>
                         <div>
-                            <label className='flex items-center gap-1 text-sm font-medium text-gray-300 mb-1'>
-                                <Flag className='w-4 h-4 text-[#1FA2FF]' />
+                            <label className='flex items-center gap-1 text-sm font-medium text-muted mb-1'>
+                                <Flag className='w-4 h-4 text-accent' />
                                 Priority
                             </label>
                             <select
                                 name="priority"
                                 value={taskData.priority}
                                 onChange={handleChange}
-                                className='bg-gray-800 text-white border border-gray-700 rounded-lg px-3 py-2'
+                                className={baseControlClasses}
                             >
                                 <option>Low</option>
                                 <option>Medium</option>
@@ -163,8 +164,8 @@ const TaskModal = ({ isOpen, onClose, taskToEdit, onSave, onLogout }) => {
                         </div>
 
                         <div>
-                            <label className='flex items-center gap-1 text-sm font-medium text-gray-300 mb-1'>
-                                <Calendar className='w-4 h-4 text-[#1FA2FF]' />
+                            <label className='flex items-center gap-1 text-sm font-medium text-muted mb-1'>
+                                <Calendar className='w-4 h-4 text-accent' />
                                 Due Date
                             </label>
                             <input
@@ -174,15 +175,15 @@ const TaskModal = ({ isOpen, onClose, taskToEdit, onSave, onLogout }) => {
                                 min={today}
                                 value={taskData.dueDate}
                                 onChange={handleChange}
-                                className={`${baseControlClasses} bg-gray-800 text-white border-gray-700`}
+                                className={baseControlClasses}
                             />
                         </div>
                     </div>
 
                     {/* Status */}
                     <div>
-                        <label className='flex items-center gap-1 text-sm font-medium text-gray-300 mb-2'>
-                            <CheckCircle className='w-4 h-4 text-[#1FA2FF]' />
+                        <label className='flex items-center gap-1 text-sm font-medium text-muted mb-2'>
+                            <CheckCircle className='w-4 h-4 text-accent' />
                             Status
                         </label>
                         <div className='flex gap-4'>
@@ -196,9 +197,9 @@ const TaskModal = ({ isOpen, onClose, taskToEdit, onSave, onLogout }) => {
                                         value={val}
                                         checked={taskData.completed === val}
                                         onChange={handleChange}
-                                        className='h-4 w-4 text-[#1FA2FF] focus:ring-[#1FA2FF] border-gray-600 bg-gray-800'
+                                        className='h-4 w-4 accent-accent'
                                     />
-                                    <span className='ml-2 text-sm text-gray-300'>{label}</span>
+                                    <span className='ml-2 text-sm text-muted'>{label}</span>
                                 </label>
                             ))}
                         </div>
@@ -224,4 +225,4 @@ const TaskModal = ({ isOpen, onClose, taskToEdit, onSave, onLogout }) => {
     )
 }
 
-export default TaskModal
+export default TaskModal

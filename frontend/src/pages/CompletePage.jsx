@@ -3,10 +3,11 @@ import { CT_CLASSES, layoutClasses, SORT_OPTIONS } from '../assets/dummy';
 import { CheckCircle2, Filter } from 'lucide-react';
 import { useOutletContext } from 'react-router-dom';
 import TaskItem from '../components/TaskItem';
+import { getPreferences } from '../utils/preferences';
 
 const CompletePage = () => {
   const { tasks, refreshTasks } = useOutletContext();
-  const [sortBy, setSortBy] = useState('newest');
+  const [sortBy, setSortBy] = useState(() => getPreferences().sort);
 
   const sortedCompletedTasks = useMemo(() => {
     return tasks
@@ -42,12 +43,12 @@ const CompletePage = () => {
       <div className={CT_CLASSES.header}>
         <div className={CT_CLASSES.titleWrapper}>
           <h1 className={CT_CLASSES.title}>
-            <CheckCircle2 className='text-green-500 w-5 h-5 md:w-6 md:h-6' />
-            <span className='truncate bg-gradient-to-r from-blue-500 to-green-400 bg-clip-text text-transparent'>
+            <CheckCircle2 className='w-6 h-6 shrink-0 text-accent' />
+            <span className='truncate text-ink'>
               Completed Tasks
             </span>
           </h1>
-          <p className='text-sm text-gray-500'>
+          <p className='text-sm text-muted mt-1'>
             {sortedCompletedTasks.length} task
             {sortedCompletedTasks.length !== 1 && 's'} marked as completed
           </p>
@@ -57,8 +58,8 @@ const CompletePage = () => {
         <div className={CT_CLASSES.sortContainer}>
           <div className={layoutClasses.sortBox}>
             {/* Label */}
-            <div className='flex items-center gap-2 text-gray-700 font-medium'>
-              <Filter className='w-4 h-4 text-blue-500' />
+            <div className='flex items-center gap-2 text-ink font-medium'>
+              <Filter className='w-4 h-4 text-accent' />
               <span className='text-sm'>Sort By :</span>
             </div>
 
@@ -96,12 +97,12 @@ const CompletePage = () => {
         {sortedCompletedTasks.length === 0 ? (
           <div className={CT_CLASSES.emptyState}>
             <div className={CT_CLASSES.emptyIconWrapper}>
-              <CheckCircle2 className='w-6 h-6 md:w-8 text-blue-500' />
+              <CheckCircle2 className='w-6 h-6 md:w-8 text-accent' />
             </div>
-            <h3 className='text-lg font-semibold text-gray-500'>
+            <h3 className='text-lg font-semibold text-muted'>
               No Completed Tasks Yet!
             </h3>
-            <p className='text-gray-300 text-sm'>
+            <p className='text-muted text-sm'>
               Complete some tasks and they will appear here.
             </p>
           </div>

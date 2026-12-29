@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react'
-import { Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
+import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react'
+import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { ToastContainer } from 'react-toastify';
 
 import Layout from './components/Layout';
 import Login from './components/Login'
@@ -8,6 +9,14 @@ import Profile from './components/Profile'
 import Dashboard from './pages/Dashboard';
 import CompletePage from './pages/CompletePage';
 import PendingPage from './pages/PendingPage';
+import { getAvatarUrl } from './utils/avatar';
+
+const getInitialTheme = () => {
+  const saved = localStorage.getItem('theme');
+  return saved === 'light' || saved === 'dark' ? saved : 'system';
+}
+
+const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
 const App = () => {
 
@@ -16,6 +25,27 @@ const App = () => {
     const stored = localStorage.getItem('currentUser');
     return stored ? JSON.parse(stored) : null
   });
+
+  const [themeChoice, setThemeChoice] = useState(getInitialTheme);
+  const [systemDark, setSystemDark] = useState(darkQuery.matches);
+  const theme = themeChoice === 'system' ? (systemDark ? 'dark' : 'light') : themeChoice;
+
+  useEffect(() => {
+    const handleChange = (e) => setSystemDark(e.matches);
+    darkQuery.addEventListener('change', handleChange);
+    return () => darkQuery.removeEventListener('change', handleChange);
+  }, [])
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme])
+
+  const changeTheme = (choice) => {
+    setThemeChoice(choice);
+    localStorage.setItem('theme', choice);
+  }
+
+  const toggleTheme = () => changeTheme(theme === 'dark' ? 'light' : 'dark')
 
   useEffect(() => {
     if (currentUser) {
@@ -30,42 +60,39 @@ const App = () => {
     const user = {
       email: data.email,
       name: data.name || 'User',
-      avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(data.name || 'User')}&background=random`
+      avatar: data.avatar || getAvatarUrl(data.name)
     }
     setCurrentUser(user);
     navigate('/', { replace: true })
   }
 
-  const handleLogout = () => {
+  const handleLogout = useCallback(() => {
     localStorage.removeItem('token');
+    localStorage.removeItem('userId');
     setCurrentUser(null);
     navigate('/login', { replace: true })
-  }
+  }, [navigate])
 
-  const ProtectedLayout = () => (
-    <Layout user={currentUser} onLogout={handleLogout}>
-      <Outlet />
-    </Layout>
-  )
+  const themeProps = { theme, onToggleTheme: toggleTheme }
+
   return (
+    <>
+    <ToastContainer position='top-center' autoClose={3000} hideProgressBar theme={theme} />
     <Routes>
-      <Route path='/login' element={<div className='fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center'>
-        <Login onSubmit={handleAuthSubmit} onSwitchMode={() => navigate('/signup')} />
-      </div>} />
-      <Route path='/signup' element={<div className='fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center'>
-        <Signup onSubmit={handleAuthSubmit} onSwitchMode={() => navigate('/login')} />
-      </div>} />
+      <Route path='/login' element={<Login onSubmit={handleAuthSubmit} onSwitchMode={() => navigate('/signup')} {...themeProps} />} />
+      <Route path='/signup' element={<Signup onSubmit={handleAuthSubmit} onSwitchMode={() => navigate('/login')} {...themeProps} />} />
 
-      <Route element={currentUser ? <ProtectedLayout /> : <Navigate to='/login' replace />}>
+      <Route element={currentUser ? <Layout user={currentUser} onLogout={handleLogout} {...themeProps} /> : <Navigate to='/login' replace />}>
         <Route path='/' element={<Dashboard />} />
         <Route path='/pending' element={<PendingPage />} />
         <Route path='/complete' element={<CompletePage />} />
-        <Route path='/profile' element={<Profile user={currentUser} setCurrentUser={setCurrentUser} onLogout={handleLogout} />} />
+        <Route path='/profile' element={<Profile user={currentUser} setCurrentUser={setCurrentUser} onLogout={handleLogout} themeChoice={themeChoice} onThemeChange={changeTheme} />} />
       </Route>
 
 
       <Route path='*' element={<Navigate to={currentUser ? '/' : '/login'} replace />} />
     </Routes>
+    </>
   )
 }
 

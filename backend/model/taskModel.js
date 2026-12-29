@@ -26,6 +26,9 @@ const taskSchema = new mongoose.Schema({
         type:Boolean,
         default:false
     },
+    remindedFor:{
+        type:Date
+    },
     createdAt:{
         type:Date,
         default:Date.now
@@ -34,4 +37,4 @@ const taskSchema = new mongoose.Schema({
 
 const Task = mongoose.models.Task || mongoose.model('Task',taskSchema);
 
-export default Task;
+export default Task;

@@ -5,6 +5,7 @@ import { useOutletContext } from 'react-router-dom'
 import TaskItem from '../components/TaskItem'
 import axios from 'axios'
 import TaskModal from '../components/TaskModal'
+import { getPreferences } from '../utils/preferences'
 
 const API_BASE = 'http://localhost:4000/api/tasks'
 
@@ -13,7 +14,7 @@ const Dashboard = () => {
   const { tasks, refreshTasks } = useOutletContext()
   const [showModal, setShowModal] = useState(false)
   const [selectedTasks, setSelectTask] = useState(null)
-  const [filter, setFilter] = useState('all')
+  const [filter, setFilter] = useState(() => getPreferences().filter)
 
   const stats = useMemo(() => ({
     total: tasks.length,
@@ -28,8 +29,9 @@ const Dashboard = () => {
 
   //FILTER TASKS
   const filteredTasks = useMemo(() => tasks.filter(task => {
-    const dueDate = new Date(task.DueDate);
+    const dueDate = new Date(task.dueDate);
     const today = new Date();
+    today.setHours(0, 0, 0, 0);
     const nextWeek = new Date(today); nextWeek.setDate(today.getDate() + 7);
     switch (filter) {
       case 'today':
@@ -63,15 +65,15 @@ const Dashboard = () => {
   }, [refreshTasks]);
 
   return (
-    <div className="bg-[#0f172a] min-h-screen px-4 py-6 md:px-8 md:py-5 text-white">
+    <div className="min-w-0 text-ink">
       {/* Header */}
       <div className={HEADER}>
         <div className="min-w-0">
-          <h1 className='text-xl md:text-3xl font-bold text-white flex items-center gap-2'>
-            <HomeIcon className='w-7 h-7 mt-1 mr-2 md:w-6 md:h-6 shrink-0 text-purple-400' />
-            <span className='truncate bg-gradient-to-r from-blue-500 to-green-400 bg-clip-text text-transparent'>Task Overview</span>
+          <h1 className='text-2xl font-bold text-ink flex items-center gap-2'>
+            <HomeIcon className='w-6 h-6 shrink-0 text-accent' />
+            <span className='truncate text-ink'>Task Overview</span>
           </h1>
-          <p className='text-sm text-gray-300 mt-1 ml-7 truncate'>Manage Your Tasks Efficiently</p>
+          <p className='text-sm text-muted mt-1'>Manage Your Tasks Efficiently</p>
         </div>
         <button onClick={() => setShowModal(true)} className={`${PRIMARY_BUTTON}`}>
           <Plus size={18} /> Add New Task
@@ -80,31 +82,28 @@ const Dashboard = () => {
 
       {/* STATS */}
       <div className={STATS_GRID}>
-        {STATS.map(({ key, label, icon: Icon, iconColor, borderColor = "border-red-600", valueKey, textColor, gradient }) => (
-          <div key={key} className={`${STAT_CARD} bg-slate-800 border ${borderColor}`}>
-            <div className='flex items-center gap-2 md:gap-3'>
-              <div className={`${ICON_WRAPPER} ${iconColor}`}>
-                <Icon className='w-4 h-4 md:w-5 md:h-5' />
-              </div>
-
-              <div className="min-w-0">
+        {STATS.map(({ key, label, icon: Icon, iconColor, borderColor = "border-line", valueKey, textColor, gradient }) => (
+          <div key={key} className={`${STAT_CARD} border ${borderColor}`}>
+            <div className='flex items-center justify-between gap-2'>
                 <p className={`${VALUE_CLASS} ${gradient ?
-                  "bg-gradient-to-r from-blue-400 to-green-400 bg-clip-text text-transparent" : textColor}`}>{stats[valueKey]}
+                  "text-ink" : textColor}`}>{stats[valueKey]}
                 </p>
-                <p className="text-gray-300 text-sm">{label}</p>
+              <div className={`${ICON_WRAPPER} ${iconColor}`}>
+                <Icon className='w-4 h-4' />
               </div>
             </div>
+            <p className="text-muted text-sm mt-1.5 whitespace-nowrap">{label}</p>
           </div>
         ))}
       </div>
 
       {/* Contents  */}
-      <div className="space-y-6">
+      <div className="space-y-3">
         {/* FILTER */}
         <div className={FILTER_WRAPPER}>
           <div className="flex items-center gap-2 min-h-0">
-            <Filter className='w-5 h-5 text-orange-400 shrink-0' />
-            <h2 className='text-base md:text-lg font-semibold text-white truncate'>
+            <Filter className='w-5 h-5 text-accent shrink-0' />
+            <h2 className='text-base md:text-lg font-semibold text-ink truncate'>
               {FILTER_LABELS[filter]}
             </h2>
           </div>
@@ -125,18 +124,18 @@ const Dashboard = () => {
         </div>
 
         {/* TASK LIST */}
-        <div className="space-y-4">
+        <div className="space-y-3">
           {filteredTasks.length === 0 ? (
-            <div className="text-center bg-slate-800 p-6 rounded-xl">
+            <div className="text-center bg-card p-6 rounded-xl">
               <div className="flex justify-center">
                 <div className={`${PRIMARY_BUTTON} p-3 rounded-full`}>
-                  <Calendar className="w-8 h-8 text-white" />
+                  <Calendar className="w-8 h-8 text-on-accent" />
                 </div>
               </div>
-              <h3 className='text-lg font-semibold mb-2 text-white'>
+              <h3 className='text-lg font-semibold mb-2 text-ink'>
                 No Tasks Found
               </h3>
-              <p className='text-sm text-gray-300 mb-4'>{filter === "all" ? "Create your first tasks to get started" : "No task"}</p>
+              <p className='text-sm text-muted mb-4'>{filter === "all" ? "Create your first tasks to get started" : "No task"}</p>
 
             </div>
           ) : (
@@ -157,9 +156,9 @@ const Dashboard = () => {
         {/* ADD Task Desktop */}
         <div
           onClick={() => setShowModal(true)}
-          className="hidden md:flex items-center justify-center p-4 border-2 border-dashed border-orange-400 hover:border-orange-500 bg-slate-800 cursor-pointer transition-colors rounded-xl">
-          <Plus className='w-5 h-5 text-orange-400 mr-2' />
-          <span className='text-white font-medium'>Add New Tasks</span>
+          className="hidden md:flex items-center justify-center p-3 border-2 border-dashed border-field-border hover:border-accent bg-card cursor-pointer transition-colors rounded-xl">
+          <Plus className='w-5 h-5 text-accent mr-2' />
+          <span className='text-ink font-medium'>Add New Tasks</span>
         </div>
       </div>
 

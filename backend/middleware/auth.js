@@ -17,9 +17,12 @@ export default async function authMiddleware(req,res,next){
     //Verify And Attach User Object
     try{
         const payload = jwt.verify(token, JWT_SECRET);
-        const user = await User.findById(payload.id).select('-password');
+        const user = await User.findById(payload.id).select('-password -avatar');
         if(!user){
             return res.status(401).json({success:false,message:"User Not Found"})
+        }
+        if((payload.version ?? 0) !== user.tokenVersion){
+            return res.status(401).json({success:false,message:"Session ended, please log in again"})
         }
         req.user = user;
         next();
@@ -27,4 +30,4 @@ export default async function authMiddleware(req,res,next){
         console.log("JWT Verification Failed",err)
         return res.status(401).json({success:false,message:"Token Invalid or Expired"})
     }
-}
+}

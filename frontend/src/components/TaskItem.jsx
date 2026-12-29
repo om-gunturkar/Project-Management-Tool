@@ -32,7 +32,7 @@ const TaskItem = ({ task, onRefresh, showCompleteCheckbox, onLogout = true }) =>
     return { Authorization: `Bearer ${token}` }
   }
 
-  const borderColor = isCompleted ? "border-green-500" : getPriorityColor(task.priority).split(" ")[0]
+  const borderColor = isCompleted ? "border-success" : getPriorityColor(task.priority).split(" ")[0]
 
   const progress = subtasks.length ? (subtasks.filter(st => st.completed).length / subtasks.length) * 100 : 0
 
@@ -81,18 +81,18 @@ const TaskItem = ({ task, onRefresh, showCompleteCheckbox, onLogout = true }) =>
           {showCompleteCheckbox && (
             <button
               onClick={handleComplete}
-              className={`${TI_CLASSES.completeBtn} ${isCompleted ? 'text-green-500' : 'text-gray-300'}`}
+              className={`${TI_CLASSES.completeBtn} ${isCompleted ? 'text-success' : 'text-muted'}`}
             >
               <CheckCircle2
-                className={`${TI_CLASSES.checkboxIconBase} ${isCompleted ? 'fill-green-500' : ''}`}
+                className={`${TI_CLASSES.checkboxIconBase} ${isCompleted ? 'fill-success-soft' : ''}`}
                 size={18}
               />
             </button>
           )}
 
           <div className='flex-1 min-w-0'>
-            <div className='flex items-baseline gap-2 mb-1 flex-wrap'>
-              <h3 className={`${TI_CLASSES.titleBase} ${isCompleted ? 'text-gray-400 line-through' : 'text-[#2B2B2B]'}`}>
+            <div className='flex items-center gap-2 mb-0.5 flex-wrap'>
+              <h3 className={`${TI_CLASSES.titleBase} ${isCompleted ? 'text-muted line-through' : 'text-ink'}`}>
                 {task.title}
               </h3>
               <span className={`${TI_CLASSES.priorityBadge} ${getPriorityBadgeColor(task.priority)}`}>
@@ -115,7 +115,7 @@ const TaskItem = ({ task, onRefresh, showCompleteCheckbox, onLogout = true }) =>
                   <button
                     key={opt.action}
                     onClick={() => handleAction(opt.action)}
-                    className='w-full px-3 sm:px-4 py-2 text-left text-xs sm:text-sm hover:bg-[#E0F7FF] flex items-center gap-2 transition-all duration-200'
+                    className='w-full px-3 sm:px-4 py-2 text-left text-xs sm:text-sm text-ink hover:bg-field flex items-center gap-2 transition-all duration-200'
                   >
                     {opt.icon}
                     {opt.label}
@@ -126,9 +126,9 @@ const TaskItem = ({ task, onRefresh, showCompleteCheckbox, onLogout = true }) =>
           </div>
 
           <div>
-            <div className={`${TI_CLASSES.dateRow} ${task.dueDate && isToday(new Date(task.dueDate)) ? 'text-[#1FA2FF]' : 'text-gray-500'}`}>
+            <div className={`${TI_CLASSES.dateRow} ${task.dueDate && isToday(new Date(task.dueDate)) ? 'text-accent' : 'text-muted'}`}>
               <Calendar className='w-3.5 h-3.5' />
-              {task.dueDate ? (isToday(new Date(task.dueDate)) ? 'Today' : format(new Date(task.dueDate), 'MM dd')) : '-'}
+              {task.dueDate ? (isToday(new Date(task.dueDate)) ? 'Today' : format(new Date(task.dueDate), 'MMM dd')) : '-'}
             </div>
 
             <div className={TI_CLASSES.createdRow}>

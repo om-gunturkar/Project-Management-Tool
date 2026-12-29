@@ -9,7 +9,7 @@ export const createTask = async (req,res)=>{
             description,
             priority,
             dueDate,
-            completed : completed === 'yes' || completed === true,
+            completed : completed === 'Yes' || completed === true,
             owner: req.user.id
         });
         const saved = await task.save();
@@ -46,7 +46,8 @@ export const getTaskById = async (req,res) => {
 //Update A Task
 export const updateTask = async (req,res) =>{
     try{
-        const data = {...req.body}
+        const {title,description,priority,dueDate,completed} = req.body;
+        const data = {title,description,priority,dueDate,completed};
         if(data.completed !== undefined){
             data.completed = data.completed ==='Yes' || data.completed === true;
         }

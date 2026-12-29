@@ -1,4 +1,6 @@
 import User from "../model/userModel.js";
+import Task from "../model/taskModel.js";
+import { emailConfigured } from "../services/reminders.js";
 import validator from 'validator'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
@@ -6,7 +8,10 @@ import jwt from 'jsonwebtoken'
 const JWT_SECRET = process.env.JWT_SECRET || 'your_jwt_secret_here';
 const TOKEN_EXPIRES='24h';
 
-const createToken=(userId)=>jwt.sign({id:userId}, JWT_SECRET, {expiresIn:TOKEN_EXPIRES})
+const MAX_AVATAR_LENGTH=90000;
+const AVATAR_PATTERN=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
+
+const createToken=(user)=>jwt.sign({id:user._id, version:user.tokenVersion}, JWT_SECRET, {expiresIn:TOKEN_EXPIRES})
 
 // .sign() method is used to create (sign) a new JSON Web Token (JWT) using a payload, a secret key, and optional settings like expiration.
 
@@ -35,7 +40,7 @@ export async function registerUser(req,res){
         }
         const hashed= await bcrypt.hash(password,10); // 10 is salt value (how many hashing algo is applied) , more the number more the security but less the speed
         const user = await User.create({name,email,password:hashed});
-        const token=createToken(user._id);
+        const token=createToken(user);
 
         res.status(201).json({success:true,token,user:{id:user._id,name:user.name,email:user.email}})
     }
@@ -60,8 +65,8 @@ export async function loginUser(req,res){
         if(!match){
             return res.status(401).json({success:false,message:"Invalid Credentials"})
         }
-        const token = createToken(user._id);
-        res.json({success:true,token,user:{id:user._id, name:user.name,email:user.email}});
+        const token = createToken(user);
+        res.json({success:true,token,user:{id:user._id, name:user.name,email:user.email,avatar:user.avatar}});
 
     }
     catch(err){
@@ -73,11 +78,11 @@ export async function loginUser(req,res){
 // GET CURRENT USER
 export async function getCurrentUser(req,res){
     try{
-        const user=await User.findById(req.user.id).select("name email")
+        const user=await User.findById(req.user.id).select("name email avatar emailReminders")
         if(!user){
             return res.status(400).json({success:false,message:"User Not Found"})
         }
-        res.json({success:true,user})
+        res.json({success:true,user,emailConfigured})
     }catch(err){
         console.log(err);
         res.status(500).json({success:false,message:'Server Error'})
@@ -89,7 +94,7 @@ export async function getCurrentUser(req,res){
 export async function updateProfile(req,res){
     const {name,email} =req.body;
 
-    if(!name || !email || !validator){
+    if(!name || !email || !validator.isEmail(email)){
         return res.status(400).json({success:false,message:"Valid name and Email required"})
     }
 
@@ -115,7 +120,7 @@ export async function updateProfile(req,res){
 export async function updatePassword(req,res){
     const {currentPassword,newPassword} = req.body;
     if(!currentPassword || !newPassword || newPassword.length<8){
-        return res.json(400).json({success:false,message:"Password invalid or too Short"})
+        return res.status(400).json({success:false,message:"Password invalid or too Short"})
     }
     try{
         const user = await User.findById(req.user.id).select("password")
@@ -131,6 +136,74 @@ export async function updatePassword(req,res){
         res.json({success:true,message:"password changed"})
     }catch(err){
         console.log(err);
-        res.json({success:false,message:'Server Error'})
+        res.status(500).json({success:false,message:'Server Error'})
+    }
+}
+
+//UPDATE PROFILE PHOTO (an empty string removes it)
+
+export async function updateAvatar(req,res){
+    const {avatar} = req.body;
+    if(typeof avatar !== 'string' || (avatar && (avatar.length>MAX_AVATAR_LENGTH || !AVATAR_PATTERN.test(avatar)))){
+        return res.status(400).json({success:false,message:"Please choose a smaller JPG, PNG or WebP image"})
+    }
+    try{
+        await User.updateOne({_id:req.user.id},{avatar});
+        res.json({success:true,avatar})
+    }catch(err){
+        console.log(err);
+        res.status(500).json({success:false,message:'Server Error'})
+    }
+}
+
+//UPDATE EMAIL REMINDERS
+
+export async function updatePreferences(req,res){
+    const {emailReminders} = req.body;
+    if(typeof emailReminders !== 'boolean'){
+        return res.status(400).json({success:false,message:"Invalid preference"})
+    }
+    if(emailReminders && !emailConfigured){
+        return res.status(503).json({success:false,message:"Email is not set up on the server yet"})
+    }
+    try{
+        await User.updateOne({_id:req.user.id},{emailReminders});
+        res.json({success:true,emailReminders})
+    }catch(err){
+        console.log(err);
+        res.status(500).json({success:false,message:'Server Error'})
+    }
+}
+
+//LOG OUT OF ALL DEVICES (older tokens stop matching tokenVersion)
+
+export async function logoutAll(req,res){
+    try{
+        await User.updateOne({_id:req.user.id},{$inc:{tokenVersion:1}});
+        res.json({success:true,message:"Logged out of all devices"})
+    }catch(err){
+        console.log(err);
+        res.status(500).json({success:false,message:'Server Error'})
+    }
+}
+
+//DELETE ACCOUNT AND ALL ITS TASKS
+
+export async function deleteAccount(req,res){
+    const {password} = req.body || {};
+    if(typeof password !== 'string' || !password){
+        return res.status(400).json({success:false,message:"Password is required"})
+    }
+    try{
+        const user = await User.findById(req.user.id).select("password");
+        if(!await bcrypt.compare(password,user.password)){
+            return res.status(401).json({success:false,message:"Password is incorrect"})
+        }
+        await Task.deleteMany({owner:user._id});
+        await User.deleteOne({_id:user._id});
+        res.json({success:true,message:"Account deleted"})
+    }catch(err){
+        console.log(err);
+        res.status(500).json({success:false,message:'Server Error'})
     }
 }

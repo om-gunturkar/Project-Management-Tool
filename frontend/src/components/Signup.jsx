@@ -1,17 +1,16 @@
-import { User, Mail, Lock, LogIn } from 'lucide-react';
 import React, { useState } from 'react';
+import { Eye, EyeOff, Lock, Mail, User, UserPlus } from 'lucide-react';
+import { toast } from 'react-toastify';
 import axios from 'axios';
-import { toast, ToastContainer } from 'react-toastify';
-import { INPUTWRAPPER, PRIMARY_BUTTON } from '../assets/dummy';
-import 'react-toastify/dist/ReactToastify.css';
+import ThemeToggle from './ThemeToggle';
 import './Login.css';
 
-// Initial empty form
 const INITIAL_FORM = { name: "", email: "", password: "" };
 
-const SignUp = ({ onSubmit, onSwitchMode }) => {
+const SignUp = ({ onSubmit, onSwitchMode, theme, onToggleTheme }) => {
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const url = "http://localhost:4000";
 
@@ -26,9 +25,21 @@ const SignUp = ({ onSubmit, onSwitchMode }) => {
 
       if (!data.success) throw new Error(data.message || "Signup failed");
 
-      toast.success("Signed up successfully!");
+      let session = data;
+      if (!session.token) {
+        const res = await axios.post(`${url}/api/user/login`, {
+          email: formData.email,
+          password: formData.password,
+        });
+        session = res.data;
+      }
+      if (!session.token) throw new Error(session.message || "Account created. Please log in.");
 
-      onSubmit?.(data.user);
+      localStorage.setItem("token", session.token);
+      localStorage.setItem("userId", session.user.id);
+
+      toast.success("Signed up successfully!");
+      onSubmit?.(session.user);
       setFormData(INITIAL_FORM);
 
     } catch (err) {
@@ -40,79 +51,102 @@ const SignUp = ({ onSubmit, onSwitchMode }) => {
     }
   };
 
-  const FIELDS = [
-    { name: "name", type: "text", placeholder: "Full Name", icon: User },
-    { name: "email", type: "email", placeholder: "Email", icon: Mail },
-    { name: "password", type: "password", placeholder: "Password", icon: Lock },
-  ];
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSwitchMode = () => {
+    toast.dismiss();
+    onSwitchMode?.();
+  };
 
   return (
-    <div className="login-page-container">
+    <div className="login-page">
+      <ThemeToggle theme={theme} onToggle={onToggleTheme} className="login-theme-toggle" />
 
-      <div className="max-w-md w-full login-card-border">
-        <div className="login-card-content p-8">
+      <main className="login-card">
+        <div className="login-badge">
+          <UserPlus size={24} />
+        </div>
+        <h1 className="login-heading">Create your account</h1>
+        <p className="login-subheading">Sign up to start using FocusFlow</p>
 
-          <ToastContainer position="top-center" autoClose={3000} hideProgressBar />
-
-          {/* Header */}
-          <div className="mb-6 text-center">
-            <div className="icon-circle w-16 h-16 rounded-full mx-auto flex items-center justify-center mb-4">
-              <User className="w-8 h-8 text-white" />
+        <form className="login-form" onSubmit={handleSubmit}>
+          <div>
+            <label className="login-label" htmlFor="name">Full name</label>
+            <div className="login-field">
+              <User className="login-field-icon" size={18} />
+              <input
+                id="name"
+                name="name"
+                type="text"
+                className="login-input"
+                placeholder="Your name"
+                autoComplete="name"
+                value={formData.name}
+                onChange={handleChange}
+                required
+              />
             </div>
-            <h2 className="login-title text-2xl font-bold">Create Account</h2>
-            <p className="login-subtitle text-sm mt-1">Sign up to continue to TaskFlow</p>
           </div>
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="login-label" htmlFor="email">Email</label>
+            <div className="login-field">
+              <Mail className="login-field-icon" size={18} />
+              <input
+                id="email"
+                name="email"
+                type="email"
+                className="login-input"
+                placeholder="you@example.com"
+                autoComplete="email"
+                value={formData.email}
+                onChange={handleChange}
+                required
+              />
+            </div>
+          </div>
 
-            {FIELDS.map(({ name, type, placeholder, icon: Icon }) => (
-              <div key={name} className={INPUTWRAPPER}>
-                <Icon className="w-5 h-5 mr-2 text-white" />
-                <input
-                  type={type}
-                  placeholder={placeholder}
-                  value={formData[name]}
-                  onChange={(e) => setFormData({ ...formData, [name]: e.target.value })}
-                  className="w-full bg-transparent text-white placeholder-gray-400 focus:outline-none text-sm"
-                  required
-                />
-              </div>
-            ))}
+          <div>
+            <label className="login-label" htmlFor="password">Password</label>
+            <div className="login-field">
+              <Lock className="login-field-icon" size={18} />
+              <input
+                id="password"
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                className="login-input login-input-password"
+                placeholder="Create a password"
+                autoComplete="new-password"
+                value={formData.password}
+                onChange={handleChange}
+                required
+              />
+              <button
+                type="button"
+                className="login-eye"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
+          </div>
 
-            {/* Button */}
-            <button
-              type="submit"
-              className={`w-full ${PRIMARY_BUTTON}`}
-              disabled={loading}
-            >
-              {loading ? (
-                "Signing Up..."
-              ) : (
-                <>
-                  <LogIn className="w-4 h-4 mr-2" />
-                  Sign Up
-                </>
-              )}
-            </button>
+          <button type="submit" className="login-submit" disabled={loading}>
+            {loading ? 'Signing up...' : 'Sign up'}
+          </button>
+        </form>
 
-          </form>
-
-          {/* Footer */}
-          <p className="text-center login-link-text text-sm mt-6">
-            Already Have An Account?{" "}
-            <button
-              type="button"
-              className="login-switch-button font-medium transition-colors"
-              onClick={onSwitchMode}
-            >
-              Login
-            </button>
-          </p>
-
-        </div>
-      </div>
-
+        <p className="login-footer">
+          Already have an account?{' '}
+          <button type="button" className="login-link" onClick={handleSwitchMode}>
+            Log in
+          </button>
+        </p>
+      </main>
     </div>
   );
 };
