@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { Monitor, Moon, Sun } from 'lucide-react'
-import { toast } from 'react-toastify'
 import { baseControlClasses, FILTER_LABELS, FILTER_OPTIONS } from '../../assets/dummy'
-import api, { getErrorMessage } from '../../utils/api'
 import { getPreferences, savePreferences } from '../../utils/preferences'
 import SettingsCard from './SettingsCard'
 
@@ -30,27 +28,13 @@ const TASK_DEFAULTS = [
   },
 ]
 
-const PreferencesTab = ({ themeChoice, onThemeChange, reminders, setReminders }) => {
+const PreferencesTab = ({ themeChoice, onThemeChange }) => {
   const [preferences, setPreferences] = useState(getPreferences)
-  const [saving, setSaving] = useState(false)
 
   const updatePreference = (e) => {
     const next = { ...preferences, [e.target.name]: e.target.value }
     setPreferences(next)
     savePreferences(next)
-  }
-
-  const toggleReminders = async () => {
-    setSaving(true)
-    try {
-      const { data } = await api.put('/user/preferences', { emailReminders: !reminders.enabled })
-      setReminders((prev) => ({ ...prev, enabled: data.emailReminders }))
-      toast.success(data.emailReminders ? 'Email reminders are on' : 'Email reminders are off')
-    } catch (err) {
-      toast.error(getErrorMessage(err))
-    } finally {
-      setSaving(false)
-    }
   }
 
   return (
@@ -90,28 +74,6 @@ const PreferencesTab = ({ themeChoice, onThemeChange, reminders, setReminders })
               </select>
             </div>
           ))}
-        </div>
-      </SettingsCard>
-
-      <SettingsCard title="Email reminders">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <p id="reminders-label" className="text-sm font-medium">Email me the day before my tasks are due</p>
-            {reminders.loaded && !reminders.available && (
-              <p className="text-sm text-muted mt-1">Not available yet: email isn't set up on the server.</p>
-            )}
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={reminders.enabled}
-            aria-labelledby="reminders-label"
-            disabled={saving || (!reminders.available && !reminders.enabled)}
-            onClick={toggleReminders}
-            className={`relative w-12 h-7 shrink-0 rounded-full border transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${reminders.enabled ? 'bg-accent border-accent' : 'bg-field border-field-border'}`}
-          >
-            <span className={`absolute top-1/2 left-1 w-5 h-5 -translate-y-1/2 rounded-full transition-transform ${reminders.enabled ? 'translate-x-[1.125rem] bg-on-accent' : 'bg-field-border'}`} />
-          </button>
         </div>
       </SettingsCard>
     </div>

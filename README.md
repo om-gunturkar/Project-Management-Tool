@@ -11,7 +11,6 @@ A project management tool for planning tasks alone or with a team. Built with th
 - **Team work:** assign tasks to members, with separate rights for owners and members
 - **Calendar:** see and add tasks by due date
 - **Subtasks, priorities, filters and search**
-- **Email reminders** the day before a task is due
 - **Settings:** profile photo, light and dark mode, task defaults, CSV export, log out of all devices, delete account
 - **Demo account:** try the app in one click, without signing up
 
@@ -49,9 +48,6 @@ Before starting it, copy `.env.example` to `.env` and fill in your values.
 | `JWT_SECRET` | Yes | Long random text that signs logins |
 | `PORT` | No | Defaults to 4000 |
 | `FRONTEND_URL` | When live | Address of the live frontend. Separate several with commas |
-| `EMAIL_USER`, `EMAIL_PASS` | No | Gmail address and app password for reminders |
-| `CRON_SECRET` | On Vercel | Long random text that protects the daily reminder job |
-| `REMINDER_TIMEZONE` | No | Defaults to Asia/Kolkata |
 
 **Frontend**
 

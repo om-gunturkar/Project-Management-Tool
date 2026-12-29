@@ -5,11 +5,8 @@ import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 
 process.env.JWT_SECRET ||= "test-secret";
-process.env.EMAIL_USER = "";
-process.env.EMAIL_PASS = "";
 
 const { default: app } = await import("../app.js");
-const { sendReminders } = await import("../services/reminders.js");
 const { default: User } = await import("../model/userModel.js");
 
 const PASSWORD = "password1";
@@ -208,32 +205,11 @@ test("the demo has sample data and limits", async () => {
   assert.equal(await User.countDocuments({ _id: data.user.id }), 0);
 });
 
-test("reminders go to the person responsible, once", async () => {
-  const { owner, member, id } = await createTeam();
-  await User.updateMany({ _id: { $in: [owner.id, member.id] } }, { emailReminders: true });
-  await createTask(owner.token, { title: "For member", project: id, assignee: member.id, dueDate: "2031-05-02" });
-  await createTask(owner.token, { title: "For owner", project: id, dueDate: "2031-05-02" });
-  const mails = [];
-  const transport = { sendMail: async (mail) => mails.push(mail) };
-  const now = new Date("2031-05-01T06:00:00Z");
-  await sendReminders(transport, now);
-  await sendReminders(transport, now);
-  assert.equal(mails.length, 2);
-  assert.match(mails.find((mail) => mail.to === member.email).text, /For member/);
-  assert.doesNotMatch(mails.find((mail) => mail.to === owner.email).text, /For member/);
-});
-
 test("only the app's own sites may call the API", async () => {
   const origin = async (value) =>
     (await call("GET", "/tasks/gp", { headers: { Origin: value } })).headers.get("access-control-allow-origin");
   assert.equal(await origin("https://evil.example"), null);
   assert.equal(await origin("http://localhost:5173"), "http://localhost:5173");
-});
-
-test("the reminder job needs its secret", async () => {
-  process.env.CRON_SECRET = "cron-secret";
-  assert.equal((await call("GET", "/cron/reminders")).status, 401);
-  assert.equal((await call("GET", "/cron/reminders", { token: "cron-secret" })).status, 200);
 });
 
 test("repeated failed logins are blocked", async () => {

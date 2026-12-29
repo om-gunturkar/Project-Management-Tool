@@ -2,7 +2,6 @@ import User from "../model/userModel.js";
 import { JWT_SECRET } from "../config/env.js";
 import { removeAccount } from "../services/accounts.js";
 import { createDemoUser } from "../services/demo.js";
-import { emailConfigured } from "../services/reminders.js";
 import validator from 'validator'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
@@ -94,11 +93,11 @@ export async function startDemo(req,res){
 // GET CURRENT USER
 export async function getCurrentUser(req,res){
     try{
-        const user=await User.findById(req.user.id).select("name email avatar emailReminders")
+        const user=await User.findById(req.user.id).select("name email avatar")
         if(!user){
             return res.status(400).json({success:false,message:"User Not Found"})
         }
-        res.json({success:true,user,emailConfigured})
+        res.json({success:true,user})
     }catch(err){
         console.log(err);
         res.status(500).json({success:false,message:'Server Error'})
@@ -172,28 +171,6 @@ export async function updateAvatar(req,res){
     try{
         await User.updateOne({_id:req.user.id},{avatar});
         res.json({success:true,avatar})
-    }catch(err){
-        console.log(err);
-        res.status(500).json({success:false,message:'Server Error'})
-    }
-}
-
-//UPDATE EMAIL REMINDERS
-
-export async function updatePreferences(req,res){
-    const {emailReminders} = req.body;
-    if(typeof emailReminders !== 'boolean'){
-        return res.status(400).json({success:false,message:"Invalid preference"})
-    }
-    if(req.user.isDemo){
-        return res.status(403).json({success:false,message:DEMO_MESSAGE})
-    }
-    if(emailReminders && !emailConfigured){
-        return res.status(503).json({success:false,message:"Email is not set up on the server yet"})
-    }
-    try{
-        await User.updateOne({_id:req.user.id},{emailReminders});
-        res.json({success:true,emailReminders})
     }catch(err){
         console.log(err);
         res.status(500).json({success:false,message:'Server Error'})

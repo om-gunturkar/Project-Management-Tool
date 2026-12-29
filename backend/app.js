@@ -5,7 +5,6 @@ import { allowedOrigins, isProduction } from "./config/env.js";
 import userRouter from "./routes/userRoute.js";
 import taskRouter from "./routes/taskRoute.js";
 import projectRouter from "./routes/projectRoute.js";
-import cronRouter from "./routes/cronRoute.js";
 
 const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/;
 
@@ -32,7 +31,6 @@ app.use("/api", async (req, res, next) => {
 app.use("/api/user", userRouter);
 app.use("/api/tasks", taskRouter);
 app.use("/api/projects", projectRouter);
-app.use("/api/cron", cronRouter);
 
 app.get("/", (req, res) => {
   res.send("API Working");

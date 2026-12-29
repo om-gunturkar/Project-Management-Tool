@@ -19,15 +19,13 @@ const TABS = [
 const Profile = ({ user, setCurrentUser, onLogout, themeChoice, onThemeChange }) => {
   const { tasks } = useOutletContext()
   const [tab, setTab] = useState('profile')
-  const [reminders, setReminders] = useState({ loaded: false, enabled: false, available: false })
 
   useEffect(() => {
     api
       .get('/user/me')
       .then(({ data }) => {
-        const { name, email, avatar, emailReminders } = data.user
+        const { name, email, avatar } = data.user
         setCurrentUser((prev) => prev && { ...prev, name, email, avatar: avatar || getAvatarUrl(name) })
-        setReminders({ loaded: true, enabled: Boolean(emailReminders), available: Boolean(data.emailConfigured) })
       })
       .catch((err) => toast.error(getErrorMessage(err)))
   }, [setCurrentUser])
@@ -57,8 +55,6 @@ const Profile = ({ user, setCurrentUser, onLogout, themeChoice, onThemeChange })
         <PreferencesTab
           themeChoice={themeChoice}
           onThemeChange={onThemeChange}
-          reminders={reminders}
-          setReminders={setReminders}
         />
       )}
       {tab === 'data' && <DataTab tasks={tasks} onLogout={onLogout} />}
